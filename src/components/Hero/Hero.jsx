@@ -1,28 +1,12 @@
 import "./Hero.scss";
 import { Link } from "react-router-dom";
+import HeroBackground from "./HeroBackground";
 
 const Hero = () => {
   return (
     <section className="hero">
 
-      {/* Arrière-plan animé */}
-      <div className="hero-background">
-        <span className="orb orb-1"></span>
-        <span className="orb orb-2"></span>
-        <span className="orb orb-3"></span>
-
-        <span className="particle particle-1"></span>
-        <span className="particle particle-2"></span>
-        <span className="particle particle-3"></span>
-        <span className="particle particle-4"></span>
-        <span className="particle particle-5"></span>
-        <span className="particle particle-6"></span>
-        <span className="particle particle-7"></span>
-        <span className="particle particle-8"></span>
-
-        <div className="light-line line-1"></div>
-        <div className="light-line line-2"></div>
-      </div>
+      <HeroBackground />
 
       <div className="hero-content">
         <span className="eyebrow">Nouvelle expérience shopping</span>
@@ -34,8 +18,8 @@ const Hero = () => {
         </h1>
 
         <p>
-          Explorez une sélection premium d’électronique, de mode et
-          d’accessoires pensée pour vous offrir qualité, confort et élégance.
+          Découvrez une sélection de téléphones, casques et écouteurs pensée
+          pour accompagner votre quotidien.
         </p>
 
         <div className="hero-actions">

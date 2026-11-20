@@ -1,16 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import Hero from "../components/Hero/Hero";
 import "../styles/Shop.scss";
 import ProductImageViewer from "../components/ProductImageViewer/ProductImageViewer";
+import { formatProductPrice } from "../utils/currency";
 import {
   FaStar,
   FaShoppingCart,
-  FaBolt,
-  FaTruck,
-  FaShieldAlt,
-  FaHeadset,
   FaArrowRight,
+  FaApple,
+  FaGoogle,
+  FaChevronLeft,
+  FaChevronRight,
 } from "react-icons/fa";
 
 const baseProducts = [
@@ -481,6 +481,14 @@ const expandedPhoneCatalog = [
   ["Pixel", "Google Pixel 6 Pro", "$499", "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-6-pro-1.jpg", "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-6-1.jpg"],
   ["Pixel", "Google Pixel 6", "$399", "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-6-1.jpg", "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-6-1.jpg"],
   ["Pixel", "Google Pixel 4 XL", "$299", "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-4-xl-1.jpg", "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-4-xl-1.jpg"],
+  ["Tecno", "Tecno Camon 30 Premier", "$399", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-camon-30-premier-1.jpg", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-camon-30-premier-2.jpg"],
+  ["Tecno", "Tecno Camon 30", "$249", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-camon-30-1.jpg", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-camon-30-2.jpg"],
+  ["Tecno", "Tecno Pova 6 Pro", "$279", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-pova-6-pro-1.jpg", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-pova-6-pro-2.jpg"],
+  ["Tecno", "Tecno Spark 20 Pro+", "$199", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-spark-20-pro-plus-1.jpg", "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-spark-20-pro-plus-2.jpg"],
+  ["Infinix", "Infinix Note 40 Pro", "$279", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-note-40-pro-1.jpg", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-note-40-pro-2.jpg"],
+  ["Infinix", "Infinix Note 40 Pro+", "$329", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-note-40-pro-plus-5g-1.jpg", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-note-40-pro-plus-5g-2.jpg"],
+  ["Infinix", "Infinix GT 20 Pro", "$299", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-gt-20-pro-1.jpg", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-gt-20-pro-2.jpg"],
+  ["Infinix", "Infinix Zero 40", "$249", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-zero-40-1.jpg", "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-zero-40-2.jpg"],
 ].map(([brand, name, price, image, backImage], index) => ({
   id: 100 + index,
   name,
@@ -527,9 +535,14 @@ const phoneBrands = [
     image: "https://fdn2.gsmarena.com/vv/pics/samsung/samsung-galaxy-s23-5g-1.jpg",
   },
   {
-    slug: "redmagic",
-    name: "RedMagic",
-    image: "https://fdn2.gsmarena.com/vv/pics/zte/zte-nubia-red-magic-10-pro-1.jpg",
+    slug: "xiaomi",
+    name: "Xiaomi",
+    image: "https://fdn2.gsmarena.com/vv/pics/xiaomi/xiaomi-14-1.jpg",
+  },
+  {
+    slug: "pixel",
+    name: "Google Pixel",
+    image: "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-9-pro-xl-1.jpg",
   },
   {
     slug: "realme",
@@ -537,26 +550,38 @@ const phoneBrands = [
     image: "https://fdn2.gsmarena.com/vv/pics/realme/realme-13-pro-plus-1.jpg",
   },
   {
-    slug: "redmi",
-    name: "Redmi",
-    image: "https://fdn2.gsmarena.com/vv/pics/xiaomi/xiaomi-redmi-note-14-pro-plus-5g-1.jpg",
+    slug: "redmagic",
+    name: "RedMagic",
+    image: "https://fdn2.gsmarena.com/vv/pics/zte/zte-nubia-red-magic-10-pro-1.jpg",
   },
   {
-    slug: "xiaomi",
-    name: "Xiaomi",
-    image: "https://fdn2.gsmarena.com/vv/pics/xiaomi/xiaomi-14-1.jpg",
+    slug: "tecno",
+    name: "Tecno",
+    image: "https://fdn2.gsmarena.com/vv/pics/tecno/tecno-camon-30-premier-1.jpg",
   },
   {
-    slug: "oppo",
-    name: "Oppo",
-    image: "https://fdn2.gsmarena.com/vv/pics/oppo/oppo-find-x8-1.jpg",
-  },
-  {
-    slug: "pixel",
-    name: "Google Pixel",
-    image: "https://fdn2.gsmarena.com/vv/pics/google/google-pixel-9-pro-xl-1.jpg",
+    slug: "infinix",
+    name: "Infinix",
+    image: "https://fdn2.gsmarena.com/vv/pics/infinix/infinix-note-40-pro-1.jpg",
   },
 ];
+
+const phoneBrandCardOrder = [
+  "iphone",
+  "samsung",
+  "redmagic",
+  "realme",
+  "xiaomi",
+  "pixel",
+  "tecno",
+  "infinix",
+];
+
+const phoneBrandCards = [...phoneBrands].sort(
+  (first, second) =>
+    phoneBrandCardOrder.indexOf(first.slug) -
+    phoneBrandCardOrder.indexOf(second.slug)
+);
 
 export default function Shop({
   onAddToCart,
@@ -567,25 +592,21 @@ export default function Shop({
   const [searchParams] = useSearchParams();
   const selectedCategory = searchParams.get("category");
   const selectedBrand = searchParams.get("brand");
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterMessage, setNewsletterMessage] = useState("");
+  const searchQuery = (searchParams.get("q") || "").trim();
+  const brandSelectorRef = useRef(null);
 
-  const handleNewsletterSubmit = (event) => {
-    event.preventDefault();
-    if (!newsletterEmail.trim()) {
-      setNewsletterMessage("Veuillez saisir votre adresse email.");
-      return;
-    }
-
-    setNewsletterMessage("Merci, votre inscription est confirmée.");
-    setNewsletterEmail("");
+  const scrollBrandSelector = (direction) => {
+    brandSelectorRef.current?.scrollBy({
+      left: direction * 240,
+      behavior: "smooth",
+    });
   };
 
   const activeCategory = categories.find(
     (category) => category.slug === selectedCategory
   );
   const activeBrand = phoneBrands.find((brand) => brand.slug === selectedBrand);
-  const visibleProducts = activeBrand
+  const categoryProducts = activeBrand
     ? products.filter(
         (product) =>
           product.category === "phones" &&
@@ -594,6 +615,11 @@ export default function Shop({
     : activeCategory
       ? products.filter((product) => product.category === activeCategory.slug)
       : products;
+  const visibleProducts = searchQuery
+    ? categoryProducts.filter((product) =>
+        product.name.toLocaleLowerCase("fr").includes(searchQuery.toLocaleLowerCase("fr"))
+      )
+    : categoryProducts;
 
   useEffect(() => {
     if (!activeCategory) {
@@ -610,26 +636,98 @@ export default function Shop({
 
   return (
     <div className="shop-page">
-
-      <Hero />
+      <section className="shop-intro">
+        <div className="shop-intro-atmosphere" aria-hidden="true">
+          <span className="shop-particle shop-particle-1" />
+          <span className="shop-particle shop-particle-2" />
+          <span className="shop-particle shop-particle-3" />
+          <span className="shop-particle shop-particle-4" />
+          <span className="shop-particle shop-particle-5" />
+          <span className="shop-particle shop-particle-6" />
+          <span className="shop-particle shop-particle-7" />
+          <span className="shop-particle shop-particle-8" />
+        </div>
+        <img
+          className="shop-intro-phone shop-intro-phone-left"
+          src={phoneBrands[0].image}
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          className="shop-intro-phone shop-intro-phone-right"
+          src={phoneBrands[1].image}
+          alt=""
+          aria-hidden="true"
+        />
+        <span className="shop-intro-eyebrow">MARQUES DE TÉLÉPHONES</span>
+        <h1>
+          Choisir une <span>marque</span>
+        </h1>
+        <p>Retrouvez tous les modèles d’une même marque.</p>
+      </section>
 
       <section className="categories phone-brands">
-
-        <div className="title">
-          <span>MARQUES DE TÉLÉPHONES</span>
-          <h2>Choisir une marque</h2>
-          <p>Retrouvez tous les modèles d’une même marque.</p>
+        <div className="brand-selector">
+          <button
+            type="button"
+            className="brand-selector-arrow"
+            aria-label="Marques précédentes"
+            onClick={() => scrollBrandSelector(-1)}
+          >
+            <FaChevronLeft />
+          </button>
+          <nav
+            className="brand-selector-track"
+            aria-label="Choisir une marque"
+            ref={brandSelectorRef}
+          >
+            {phoneBrands.map((brand) => (
+              <Link
+                className={`brand-chip brand-chip-${brand.slug}`}
+                key={brand.slug}
+                to={`/shop?category=phones&brand=${brand.slug}`}
+              >
+                <span className="brand-chip-logo" aria-hidden="true">
+                  {brand.slug === "iphone" ? (
+                    <FaApple />
+                  ) : brand.slug === "pixel" ? (
+                    <FaGoogle />
+                  ) : (
+                    {
+                      samsung: "SAMSUNG",
+                      xiaomi: "mi",
+                      redmagic: "III",
+                      realme: "realme",
+                      tecno: "TECNO",
+                      infinix: "infinix",
+                    }[brand.slug]
+                  )}
+                </span>
+                <span>{brand.name}</span>
+              </Link>
+            ))}
+          </nav>
+          <button
+            type="button"
+            className="brand-selector-arrow"
+            aria-label="Marques suivantes"
+            onClick={() => scrollBrandSelector(1)}
+          >
+            <FaChevronRight />
+          </button>
         </div>
-
         <div className="category-grid">
-          {phoneBrands.map((brand) => (
+          {phoneBrandCards.map((brand) => (
             <Link
-              className="category-card"
+              className={`category-card brand-card-${brand.slug}`}
               key={brand.slug}
               to={`/shop?category=phones&brand=${brand.slug}`}
             >
-              <img src={brand.image} alt={brand.name} />
-              <div className="category-overlay">
+              <img className="brand-card-image" src={brand.image} alt={brand.name} />
+              {brand.slug === "iphone" && (
+                <span className="brand-popular">🔥 Populaire</span>
+              )}
+              <div className="brand-card-caption">
                 <h3>{brand.name}</h3>
                 <span>
                   Voir les modèles
@@ -656,11 +754,15 @@ export default function Shop({
           <span>NOTRE SÉLECTION</span>
 
           <h2>
-            {activeBrand?.name || activeCategory?.name || "Produits populaires"}
+            {searchQuery
+              ? `Résultats pour « ${searchQuery} »`
+              : activeBrand?.name || activeCategory?.name || "Produits populaires"}
           </h2>
 
           <p>
-            Les meilleures ventes sélectionnées pour vous.
+            {searchQuery
+              ? `${visibleProducts.length} produit${visibleProducts.length === 1 ? "" : "s"} trouvé${visibleProducts.length === 1 ? "" : "s"}.`
+              : "Les meilleures ventes sélectionnées pour vous."}
           </p>
 
         </div>
@@ -718,7 +820,7 @@ export default function Shop({
 
                 <div className="product-bottom">
 
-                  <h4>{item.price}</h4>
+                  <h4>{formatProductPrice(item.price)}</h4>
 
                   <button
                     type="button"
@@ -766,9 +868,10 @@ export default function Shop({
         </div>
 
         {visibleProducts.length === 0 && (
-          <p className="account-message">
-            Aucun produit disponible dans cette catégorie.
-          </p>
+          <div className="account-message search-empty" role="status">
+            <p>Aucun produit ne correspond à votre recherche.</p>
+            <Link to="/shop">Voir tous les produits</Link>
+          </div>
         )}
 
       </section>
@@ -828,168 +931,18 @@ export default function Shop({
 
 
       {/* =========================
-          DEALS
-      ========================= */}
-      <section className="deals">
-
-        <div className="deal-content">
-
-          <span className="deal-badge">
-            Offre limitée
-          </span>
-
-          <h2>
-            Jusqu’à
-            <span> 50%</span>
-            <br />
-            de réduction
-          </h2>
-
-          <p>
-            Ne manquez pas nos meilleures promotions
-            du moment.
-          </p>
-
-          <button
-            type="button"
-            onClick={() =>
-              onBuyNow?.(products[0])
-            }
-            className="shop-primary-btn"
-          >
-            Profiter de l’offre
-            <FaArrowRight />
-          </button>
-
-        </div>
-
-
-        <div className="deal-image">
-
-          <img
-            src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"
-            alt="Offres promotionnelles"
-          />
-
-        </div>
-
-      </section>
-
-
-      {/* =========================
-          NEWSLETTER
-      ========================= */}
-      <section className="newsletter">
-
-        <span>RESTEZ INFORMÉ</span>
-
-        <h2>
-          Abonnez-vous à notre newsletter
-        </h2>
-
-        <p>
-          Recevez des offres exclusives et les nouveautés
-          chaque semaine.
-        </p>
-
-
-        <form
-          className="newsletter-box"
-          onSubmit={handleNewsletterSubmit}
-        >
-
-          <input
-            type="email"
-            placeholder="Entrez votre email"
-            aria-label="Votre adresse email"
-            value={newsletterEmail}
-            onChange={(event) => setNewsletterEmail(event.target.value)}
-          />
-
-          <button type="submit">
-            S’abonner
-          </button>
-
-        </form>
-
-        {newsletterMessage && (
-          <p className="account-message">{newsletterMessage}</p>
-        )}
-
-      </section>
-
-
-      {/* =========================
           MESSAGE
       ========================= */}
       {message && (
-
-        <p
-          className="account-message"
-          onClick={clearMessage}
-        >
+        <div className="account-message" role="status">
           {message}
-        </p>
-
+          {clearMessage && (
+            <button type="button" onClick={clearMessage}>
+              Fermer
+            </button>
+          )}
+        </div>
       )}
-
-
-      {/* =========================
-          FOOTER
-      ========================= */}
-      <footer className="footer">
-
-        <div className="footer-logo">
-
-          <h2>
-            Shop<span>io</span>
-          </h2>
-
-          <p>
-            Votre destination shopping premium.
-          </p>
-
-        </div>
-
-
-        <div className="footer-links">
-
-          <div>
-
-            <h4>Boutique</h4>
-
-            <a href="/">
-              Accueil
-            </a>
-
-            <a href="/categories">
-              Catégories
-            </a>
-
-            <a href="/deals">
-              Deals
-            </a>
-
-          </div>
-
-
-          <div>
-
-            <h4>Support</h4>
-
-            <a href="/pages">
-              Contact
-            </a>
-
-            <a href="/pages">
-              FAQ
-            </a>
-
-          </div>
-
-        </div>
-
-      </footer>
 
     </div>
   );

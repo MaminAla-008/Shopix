@@ -1,12 +1,8 @@
 .topbar{
-
-    background:#000;
-
+    background:rgba(5, 10, 20, 0.96);
     color:white;
-
-    font-size:14px;
-
-    border-bottom:1px solid #222;
+    font-size:13px;
+    border-bottom:1px solid rgba(112, 145, 210, 0.14);
 }
 
 .account-status-bar {
@@ -113,16 +109,13 @@
 }
 
 .navbar{
-
-    background:#111;
-
-    border-bottom:1px solid #222;
-
+    background:rgba(8, 13, 24, 0.9);
+    border-bottom:1px solid rgba(112, 145, 210, 0.16);
     position:sticky;
-
     top:0;
-
     z-index:999;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
 }
 
 .nav-content{
@@ -137,91 +130,88 @@
 }
 
 .logo{
-
-    font-size:30px;
-
+    font-size:28px;
     font-weight:bold;
-
     color:white;
+    letter-spacing:-0.06em;
+}
+
+.logo span {
+    color:#7896ff;
 }
 
 .menu{
-
     display:flex;
-
     list-style:none;
-
-    gap:35px;
+    gap:25px;
+    align-items:center;
 }
 
-.menu li{
-
-    color:#ccc;
-
-    cursor:pointer;
-
-    transition:.3s;
+.menu a{
+    color:#b7c0d2;
+    font-size:0.9rem;
+    font-weight:600;
+    transition:color .2s ease;
 }
 
-.menu li:hover{
-
-    color:white;
+.menu a:hover,
+.menu a.active{
+    color:#fff;
 }
 
 .search{
-
-    width:300px;
-
-    height:45px;
-
-    background:#1d1d1d;
-
-    border-radius:10px;
-
+    width:260px;
+    height:42px;
+    background:rgba(255, 255, 255, 0.055);
+    border:1px solid rgba(143, 165, 211, 0.16);
+    border-radius:999px;
     display:flex;
-
     align-items:center;
-
-    padding:0 15px;
+    padding:0 13px 0 16px;
+    gap:8px;
 }
 
 .search input{
-
     flex:1;
-
+    min-width:0;
     background:none;
-
     border:none;
-
     color:white;
-
     outline:none;
 }
 
+.search input::placeholder {
+    color:#8792a7;
+}
+
+.search button {
+    display:grid;
+    place-items:center;
+    padding:4px;
+    border:0;
+    background:transparent;
+    color:#a9baff;
+    cursor:pointer;
+}
+
 .icons{
-
     display:flex;
-
-    gap:20px;
-
+    gap:15px;
     color:white;
-
-    font-size:22px;
+    font-size:19px;
     align-items:center;
 }
 
-.icons svg,
+.icons a,
 .icons button{
-
+    text-decoration:none;
     cursor:pointer;
-
-    transition:.3s;
+    transition:color .2s ease;
 }
 
-.icons svg:hover,
+.icons a:hover,
 .icons button:hover{
-
-    color:#4d7cff;
+    color:#8fa6ff;
 }
 
 .cart-link,
@@ -232,7 +222,7 @@
     background:none;
     border:none;
     color:white;
-    font-size:16px;
+    font-size:15px;
 }
 
 .cart-link span,
@@ -241,40 +231,94 @@
     color:#d8d8d8;
 }
 
-.orders-link{
-    font-size: 0.8em;
-    color: #c4c3c3;
-}
-
 .mobile{
-
     display:none;
 }
 
 @media(max-width:991px){
+    .topbar .links {
+        display:none;
+    }
 
-.menu{
+    .nav-content {
+        min-height:72px;
+        height:auto;
+        flex-wrap:wrap;
+        gap:0 14px;
+        padding-top:12px;
+        padding-bottom:12px;
+    }
 
-display:none;
+    .menu {
+        display:none;
+        order:4;
+        width:100%;
+        padding:12px 0 4px;
+        flex-direction:column;
+        align-items:stretch;
+        gap:0;
+    }
 
+    .menu.is-open {
+        display:flex;
+    }
+
+    .menu li {
+        border-top:1px solid rgba(143, 165, 211, 0.12);
+    }
+
+    .menu a {
+        display:block;
+        padding:13px 4px;
+    }
+
+    .search {
+        order:3;
+        width:100%;
+        margin-top:12px;
+    }
+
+    .icons {
+        margin-left:auto;
+    }
+
+    .mobile{
+        display:grid;
+        place-items:center;
+    }
+
+    .menu-toggle {
+        width:36px;
+        height:36px;
+        border:1px solid rgba(143, 165, 211, 0.2);
+        border-radius:50%;
+        background:rgba(255, 255, 255, 0.04);
+        color:white;
+        font-size:16px;
+    }
 }
 
-.search{
+@media (max-width:480px) {
+    .topbar .container {
+        justify-content:center;
+        min-height:34px;
+        height:auto;
+        text-align:center;
+    }
 
-display:none;
+    .promo {
+        font-size:11px;
+    }
 
-}
+    .logo {
+        font-size:25px;
+    }
 
-.mobile{
+    .icons {
+        gap:11px;
+    }
 
-display:block;
-
-}
-
-.links{
-
-display:none;
-
-}
-
+    .profile-button span {
+        display:none;
+    }
 }

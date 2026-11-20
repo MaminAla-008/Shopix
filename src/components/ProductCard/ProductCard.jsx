@@ -1,5 +1,6 @@
 import "./ProductCard.scss";
 import ProductImageViewer from "../ProductImageViewer/ProductImageViewer";
+import { formatProductPrice } from "../../utils/currency";
 
 const ProductCard = ({ product, onAddToCart, onBuyNow }) => {
   return (
@@ -8,9 +9,7 @@ const ProductCard = ({ product, onAddToCart, onBuyNow }) => {
 
       <h3>{product.name}</h3>
       <p className="product-description">{product.description}</p>
-      <p className="product-price">
-        {String(product.price).includes("$") ? product.price : `${product.price} $`}
-      </p>
+      <p className="product-price">{formatProductPrice(product.price)}</p>
 
       <button type="button" onClick={() => onAddToCart?.(product)}>
         Ajouter au panier

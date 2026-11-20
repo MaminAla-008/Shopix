@@ -1,13 +1,35 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../styles/pages.scss";
+import { formatAriary } from "../utils/currency";
 
 const ThankYou = () => {
+  const { state } = useLocation();
+  const order = state?.order;
+
   return (
     <section className="page thank-you-page">
       <div className="thank-you-card">
-        <span className="eyebrow">Commande confirmée</span>
+        <span className="eyebrow">Commande enregistrée</span>
         <h1>Merci pour votre achat !</h1>
-        <p>Votre commande a bien été enregistrée et vous recevrez bientôt une confirmation détaillée.</p>
+        <p>
+          Votre commande est enregistrée. Le paiement est validé automatiquement
+          dès que le transfert reçu correspond à la référence et au montant.
+        </p>
+        {order && (
+          <div className="thank-you-order-details">
+            <p>Montant transféré : <strong>{formatAriary(order.total)}</strong></p>
+            <p>À : <strong>Rivo Zofiononana · 0388323059</strong></p>
+            <p>Référence de commande : <strong>{order.reference}</strong></p>
+            <p>Référence réelle MVola : <strong>{order.transactionReference}</strong></p>
+            <p className="thank-you-payment-status">
+              Statut : {order.paymentStatus === "verified"
+                ? "paiement validé"
+                : order.paymentStatus === "rejected"
+                  ? "achat refusé, paiement différent détecté"
+                  : "en attente de réception du transfert"}
+            </p>
+          </div>
+        )}
         <div className="thank-you-actions">
           <Link to="/" className="primary-btn">Retour à l’accueil</Link>
           <Link to="/shop" className="secondary-btn">Continuer les achats</Link>

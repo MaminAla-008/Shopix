@@ -1,27 +1,43 @@
+import { useEffect, useState } from "react";
 import "./Navbar.scss";
 
 import {
-  FaHeart,
   FaShoppingCart,
   FaUser,
   FaSearch,
-  FaBars
+  FaBars,
+  FaTimes,
 } from "react-icons/fa";
 
-import { Link } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 const Navbar = ({ cartCount, account, onOpenAccount, onDisconnect }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setSearchTerm(new URLSearchParams(location.search).get("q") || "");
+    setIsMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    const query = searchTerm.trim();
+    navigate(query ? `/shop?q=${encodeURIComponent(query)}` : "/shop");
+  };
+
   return (
     <>
       <div className="topbar">
         <div className="container">
-          <div className="promo">✨ Soldes Black Friday 22% de réduction ✨</div>
+          <div className="promo">Shopix · La technologie, en toute simplicité</div>
 
           <div className="links">
-            <Link to="/pages">Livraison</Link>
-            <Link to="/pages">Retours</Link>
-            <Link to="/pages">Garantie</Link>
-            <Link to="/pages">Contact</Link>
+            <Link to="/pages#delivery">Livraison</Link>
+            <Link to="/pages#returns">Retours</Link>
+            <Link to="/pages#contact">Aide</Link>
             {account && <Link to="/profile">Mon profil</Link>}
             {account && (
               <button type="button" className="topbar-disconnect" onClick={onDisconnect}>
@@ -35,46 +51,47 @@ const Navbar = ({ cartCount, account, onOpenAccount, onDisconnect }) => {
       <nav className="navbar">
         <div className="container nav-content">
           <Link to="/" className="logo">
-            Shopix
+            Shop<span>ix</span>
           </Link>
 
-          <ul className="menu">
+          <ul className={`menu${isMenuOpen ? " is-open" : ""}`}>
             <li>
-              <Link to="/">Accueil</Link>
+              <NavLink to="/">Accueil</NavLink>
             </li>
 
             <li>
-              <Link to="/shop">Boutique</Link>
+              <NavLink to="/shop">Boutique</NavLink>
             </li>
 
             <li>
-              <Link to="/categories">Catégories</Link>
+              <NavLink to="/categories">Catégories</NavLink>
             </li>
 
             <li>
-              <Link to="/deals">Offres</Link>
+              <NavLink to="/pages">Centre d’aide</NavLink>
             </li>
-
-            <li>
-              <Link to="/pages">Infos</Link>
-            </li>
-
-            <li>
-              <Link to="/admin">Admin</Link>
-            </li>
+            {account && (
+              <li>
+                <NavLink to="/account/orders">Mes commandes</NavLink>
+              </li>
+            )}
           </ul>
 
-          <div className="search">
-            <input type="text" placeholder="Rechercher un produit..." />
-            <FaSearch />
-          </div>
+          <form className="search" role="search" onSubmit={handleSearch}>
+            <input
+              type="search"
+              placeholder="Rechercher un produit..."
+              aria-label="Rechercher un produit"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+            <button type="submit" aria-label="Lancer la recherche">
+              <FaSearch />
+            </button>
+          </form>
 
           <div className="icons">
-            <Link to="/shop" title="Découvrir les produits">
-              <FaHeart />
-            </Link>
-
-            <Link to="/cart" className="cart-link">
+            <Link to="/cart" className="cart-link" aria-label={`Panier${cartCount ? `, ${cartCount} article(s)` : ""}`}>
               <FaShoppingCart />
               {cartCount > 0 && <span>{cartCount}</span>}
             </Link>
@@ -83,14 +100,15 @@ const Navbar = ({ cartCount, account, onOpenAccount, onDisconnect }) => {
               <FaUser />
               {account ? <span>Compte</span> : <span>Connexion</span>}
             </button>
-            {account && (
-              <Link to="/account/orders" className="orders-link" title="Mes commandes">
-                
-                <span>Mes commandes</span>
-              </Link>
-            )}
-        
-            <FaBars className="mobile" />
+            <button
+              type="button"
+              className="mobile menu-toggle"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <FaTimes /> : <FaBars />}
+            </button>
           </div>
         </div>
       </nav>

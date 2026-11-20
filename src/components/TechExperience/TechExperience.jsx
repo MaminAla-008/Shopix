@@ -1,56 +1,35 @@
-
 import { Link } from "react-router-dom";
 import "./TechExperience.scss";
+import TechBackground from "./TechBackground";
 
 const TechExperience = ({ categories }) => {
   return (
     <section className="tech-experience">
 
-      {/* =========================
-          FOND ANIMÉ
-      ========================= */}
-      <div className="tech-background">
-
-        <span className="tech-orb tech-orb-1"></span>
-        <span className="tech-orb tech-orb-2"></span>
-        <span className="tech-orb tech-orb-3"></span>
-
-        <span className="tech-particle tech-particle-1"></span>
-        <span className="tech-particle tech-particle-2"></span>
-        <span className="tech-particle tech-particle-3"></span>
-        <span className="tech-particle tech-particle-4"></span>
-        <span className="tech-particle tech-particle-5"></span>
-        <span className="tech-particle tech-particle-6"></span>
-        <span className="tech-particle tech-particle-7"></span>
-        <span className="tech-particle tech-particle-8"></span>
-
-        <div className="tech-light-line tech-line-1"></div>
-        <div className="tech-light-line tech-line-2"></div>
-
-      </div>
+      <TechBackground />
 
       {/* =========================
           CONTENU
       ========================= */}
-      <div className="tech-content">
+      <div className="tech-experience-content">
 
-        <div className="tech-heading">
+        <div className="tech-experience-heading">
           <span className="tech-eyebrow">
             CATÉGORIES PRINCIPALES
           </span>
 
           <h2>
-            Explorez nos <span>univers</span>
+            Explorez nos <strong>univers</strong>
           </h2>
 
           <p>
-            Découvrez notre sélection de téléphones, casques et
-            écouteurs pensée pour une expérience technologique premium.
+            Accédez rapidement aux téléphones, casques et écouteurs
+            depuis une présentation claire et professionnelle.
           </p>
         </div>
 
         {/* =========================
-            3 PRODUITS
+            PRODUITS
         ========================= */}
         <div className="tech-products">
 
@@ -59,24 +38,18 @@ const TechExperience = ({ categories }) => {
             to={categories[0].href}
             className="tech-product"
           >
-            <div className="tech-image">
-              <img
-                src={categories[0].image}
-                alt={categories[0].title}
-              />
-            </div>
+            <img
+              src={categories[0].image}
+              alt={categories[0].title}
+            />
 
-            <div className="tech-product-info">
+            <div className="tech-product-content">
               <span>EXPLORER L'UNIVERS</span>
-
-              <h3>
-                {categories[0].title}
-              </h3>
-
-              <p>
-                {categories[0].text}
-              </p>
+              <h3>{categories[0].title}</h3>
+              <p>{categories[0].text}</p>
             </div>
+
+            <div className="tech-arrow">→</div>
           </Link>
 
           {/* CASQUE */}
@@ -84,24 +57,18 @@ const TechExperience = ({ categories }) => {
             to={categories[1].href}
             className="tech-product"
           >
-            <div className="tech-image">
-              <img
-                src={categories[1].image}
-                alt={categories[1].title}
-              />
-            </div>
+            <img
+              src={categories[1].image}
+              alt={categories[1].title}
+            />
 
-            <div className="tech-product-info">
+            <div className="tech-product-content">
               <span>EXPLORER L'UNIVERS</span>
-
-              <h3>
-                {categories[1].title}
-              </h3>
-
-              <p>
-                {categories[1].text}
-              </p>
+              <h3>{categories[1].title}</h3>
+              <p>{categories[1].text}</p>
             </div>
+
+            <div className="tech-arrow">→</div>
           </Link>
 
           {/* ECOUTEURS */}
@@ -109,29 +76,25 @@ const TechExperience = ({ categories }) => {
             to={categories[2].href}
             className="tech-product"
           >
-            <div className="tech-image">
-              <img
-                src={categories[2].image}
-                alt={categories[2].title}
-              />
-            </div>
+            <img
+              src={categories[2].image}
+              alt={categories[2].title}
+            />
 
-            <div className="tech-product-info">
+            <div className="tech-product-content">
               <span>EXPLORER L'UNIVERS</span>
-
-              <h3>
-                {categories[2].title}
-              </h3>
-
-              <p>
-                {categories[2].text}
-              </p>
+              <h3>{categories[2].title}</h3>
+              <p>{categories[2].text}</p>
             </div>
+
+            <div className="tech-arrow">→</div>
           </Link>
 
         </div>
 
-        {/* INDICATEURS */}
+        {/* =========================
+            INDICATEURS
+        ========================= */}
         <div className="tech-indicators">
           <span className="active"></span>
           <span></span>
@@ -139,7 +102,6 @@ const TechExperience = ({ categories }) => {
         </div>
 
       </div>
-
     </section>
   );
 };

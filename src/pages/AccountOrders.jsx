@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchOrders } from "../services/api";
+import { fetchMyOrders } from "../services/api";
+import { formatAriary } from "../utils/currency";
+import HeroBackground from "../components/Hero/HeroBackground";
 import "../styles/pages.scss";
 import "../styles/AccountOrders.scss";
 
@@ -14,13 +16,9 @@ const AccountOrders = ({ account }) => {
     const load = async () => {
       setError("");
       try {
-        const allOrders = await fetchOrders();
-        // On ne garde que les commandes du compte connecté (le client = téléphone du compte).
-        const myOrders = allOrders.filter(
-          (order) => order.client === account?.phone
-        );
+        const myOrders = await fetchMyOrders(account.token);
         if (active) setOrders(myOrders);
-      } catch (err) {
+      } catch {
         if (active) {
           setError(
             "Impossible de charger vos commandes. Vérifiez que le serveur est démarré."
@@ -40,6 +38,7 @@ const AccountOrders = ({ account }) => {
   if (!account) {
     return (
       <section className="page account-orders-page">
+        <HeroBackground />
         <div className="page-header">
           <span className="eyebrow">Mes commandes</span>
           <h1>Connectez-vous pour voir vos commandes</h1>
@@ -55,6 +54,7 @@ const AccountOrders = ({ account }) => {
 
   return (
     <section className="page account-orders-page">
+      <HeroBackground />
       <div className="page-header">
         <span className="eyebrow">Mes commandes</span>
         <h1>Vos achats</h1>
@@ -82,12 +82,32 @@ const AccountOrders = ({ account }) => {
               </div>
               <div className="order-total">
                 <span>Total</span>
-                <strong>{order.total.toFixed(2)} $</strong>
+                <strong>{formatAriary(order.total)}</strong>
+              </div>
+              <div className="order-payment-details">
+                <span>
+                  Référence de commande : <strong>{order.reference}</strong>
+                </span>
+                {order.transaction_reference && (
+                  <span>
+                    Référence réelle MVola :{" "}
+                    <strong>{order.transaction_reference}</strong>
+                  </span>
+                )}
+                <span className="order-payment-status">
+                  {order.payment_status === "verified"
+                    ? "Paiement validé"
+                    : order.payment_status === "rejected"
+                      ? "Achat refusé : le montant reçu ne correspond pas au montant attendu."
+                    : "Paiement en attente de vérification"}
+                </span>
               </div>
               <ul className="order-items">
                 {Array.isArray(order.items) &&
                   order.items.map((item, index) => (
-                    <li key={index}>{item}</li>
+                    <li key={index}>
+                      {typeof item === "string" ? item : item?.name || "Article acheté"}
+                    </li>
                   ))}
               </ul>
             </div>
@@ -101,4 +121,3 @@ const AccountOrders = ({ account }) => {
 };
 
 export default AccountOrders;
-

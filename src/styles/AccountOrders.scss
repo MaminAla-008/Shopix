@@ -1,4 +1,4 @@
-@import "./variables";
+@use "./variables" as *;
 
 /* =========================================================
    PAGE MES COMMANDES
@@ -12,16 +12,28 @@
   margin: 0 auto;
   padding: 80px 5%;
   box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
 
   background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba($primary, 0.12),
-      transparent 45%
-    ),
-    $background;
+    radial-gradient(circle at 15% 50%, rgba(91, 95, 255, 0.12), transparent 30%),
+    radial-gradient(circle at 85% 20%, rgba(25, 57, 240, 0.10), transparent 30%),
+    linear-gradient(135deg, #050505, #101010);
 
   color: $text;
+
+  > .hero-background {
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+
+  > :not(.hero-background) {
+    position: relative;
+    z-index: 1;
+  }
 
   /* =======================================================
      HEADER
@@ -38,10 +50,10 @@
 
       color: $primary;
 
-      font-size: 0.85rem;
-      font-weight: 800;
+      font-size: 0.9rem;
+      font-weight: 700;
 
-      letter-spacing: 0.25em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
     }
 
@@ -50,10 +62,10 @@
 
       color: $text;
 
-      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-size: clamp(2.2rem, 3.4vw, 3.5rem);
       font-weight: 800;
 
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
     p {
@@ -61,8 +73,8 @@
 
       color: $textGray;
 
-      font-size: 1rem;
-      line-height: 1.6;
+      font-size: 1.05rem;
+      line-height: 1.7;
     }
   }
 
@@ -271,6 +283,24 @@
 
         font-size: 1.35rem;
         font-weight: 800;
+      }
+    }
+
+    .order-payment-details {
+      display: grid;
+      gap: 8px;
+      padding: 14px 0 0;
+      color: $textGray;
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
+
+      strong {
+        color: $text;
+      }
+
+      .order-payment-status {
+        color: #f5c76e;
+        font-weight: 700;
       }
     }
 

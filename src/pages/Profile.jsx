@@ -41,8 +41,7 @@ const Profile = ({ account, onOpenAccount, onDisconnect }) => {
         <article className="profile-card">
           <span className="profile-section-label">Informations du compte</span>
           <div className="profile-details">
-            <div><span>Téléphone</span><strong>{account.phone || "Non renseigné"}</strong></div>
-            <div><span>Email</span><strong>{account.card || account.email || "Non renseigné"}</strong></div>
+            <div><span>Téléphone ou e-mail</span><strong>{account.phone || account.email || "Non renseigné"}</strong></div>
             <div><span>Statut</span><strong className="profile-connected">Actif</strong></div>
           </div>
           <div className="profile-actions">

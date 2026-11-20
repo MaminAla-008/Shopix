@@ -1,2 +1,2 @@
-@import "./variables";
-@import "./_base";
+@use "./variables" as *;
+@use "./_base";

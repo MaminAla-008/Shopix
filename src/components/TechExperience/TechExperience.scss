@@ -1,113 +1,104 @@
-
-@import "../../styles/variables";
+@use "../../styles/variables" as *;
 
 /* =========================================
-   TECH EXPERIENCE
+   SECTION
 ========================================= */
 
 .tech-experience {
   position: relative;
-
   min-height: 720px;
+
+  overflow: hidden;
+  isolation: isolate;
 
   padding: 85px 5% 70px;
 
-  overflow: hidden;
+  background: #02050a;
 
-  background: #03060b;
-
-  isolation: isolate;
+  border-top: 1px solid rgba(70, 130, 255, 0.08);
+  border-bottom: 1px solid rgba(70, 130, 255, 0.08);
 }
 
 /* =========================================
-   FOND ANIMÉ
+   FOND
 ========================================= */
 
 .tech-background {
   position: absolute;
-
   inset: 0;
 
   z-index: -1;
 
   overflow: hidden;
 
-  pointer-events: none;
-
   background:
     radial-gradient(
-      circle at 50% 50%,
-      rgba($primary, 0.08),
-      transparent 45%
+      circle at 50% 45%,
+      rgba(25, 90, 255, 0.08),
+      transparent 42%
     ),
-    #03060b;
+    #02050a;
 }
 
 /* =========================================
-   ORBES
+   HALOS BLEUS
 ========================================= */
 
-.tech-orb {
+.tech-glow {
   position: absolute;
 
   border-radius: 50%;
 
-  filter: blur(80px);
+  filter: blur(90px);
 
-  opacity: 0.45;
+  pointer-events: none;
 }
 
-/* Orb gauche */
-
-.tech-orb-1 {
-  width: 420px;
-  height: 420px;
+.tech-glow-1 {
+  width: 430px;
+  height: 430px;
 
   left: -180px;
-  top: 5%;
+  top: 20px;
 
   background:
     radial-gradient(
       circle,
-      rgba(0, 100, 255, 0.6),
+      rgba(0, 105, 255, 0.55),
       transparent 70%
     );
 
   animation:
-    techOrbOne
-    10s
+    glowMove1
+    12s
     ease-in-out
     infinite
     alternate;
 }
 
-/* Orb droite */
+.tech-glow-2 {
+  width: 500px;
+  height: 500px;
 
-.tech-orb-2 {
-  width: 480px;
-  height: 480px;
-
-  right: -200px;
-  top: 35%;
+  right: -220px;
+  top: 180px;
 
   background:
     radial-gradient(
       circle,
-      rgba(30, 80, 255, 0.55),
+      rgba(30, 70, 255, 0.45),
       transparent 70%
     );
 
   animation:
-    techOrbTwo
-    13s
+    glowMove2
+    15s
     ease-in-out
     infinite
     alternate;
 }
 
-/* Orb bas */
-
-.tech-orb-3 {
+.tech-glow-3 {
   width: 600px;
   height: 600px;
 
@@ -117,16 +108,86 @@
   background:
     radial-gradient(
       circle,
-      rgba(0, 140, 255, 0.35),
+      rgba(0, 130, 255, 0.30),
       transparent 70%
     );
 
   animation:
-    techOrbThree
-    16s
+    glowMove3
+    18s
     ease-in-out
     infinite
     alternate;
+}
+
+/* =========================================
+   ORBITES LUMINEUSES
+========================================= */
+
+.tech-orbit {
+  position: absolute;
+
+  left: 50%;
+  top: 50%;
+
+  border-radius: 50%;
+
+  border: 1px solid rgba(55, 125, 255, 0.16);
+
+  box-shadow:
+    0 0 25px rgba(20, 100, 255, 0.08),
+    inset 0 0 25px rgba(20, 100, 255, 0.04);
+
+  pointer-events: none;
+}
+
+.tech-orbit-1 {
+  width: 950px;
+  height: 330px;
+
+  transform:
+    translate(-50%, -50%)
+    rotate(-14deg);
+
+  animation:
+    orbitMove1
+    14s
+    linear
+    infinite;
+}
+
+.tech-orbit-2 {
+  width: 1250px;
+  height: 470px;
+
+  transform:
+    translate(-50%, -50%)
+    rotate(18deg);
+
+  border-color: rgba(40, 110, 255, 0.10);
+
+  animation:
+    orbitMove2
+    20s
+    linear
+    infinite;
+}
+
+.tech-orbit-3 {
+  width: 1450px;
+  height: 620px;
+
+  transform:
+    translate(-50%, -50%)
+    rotate(-25deg);
+
+  border-color: rgba(0, 150, 255, 0.07);
+
+  animation:
+    orbitMove3
+    25s
+    linear
+    infinite;
 }
 
 /* =========================================
@@ -141,140 +202,65 @@
 
   border-radius: 50%;
 
-  background: #62a6ff;
+  background: #5da5ff;
 
   box-shadow:
-    0 0 8px #328aff,
+    0 0 8px #318cff,
     0 0 20px rgba(50, 130, 255, 0.8);
 
-  opacity: 0.4;
-}
-
-/* Positions */
-
-.tech-particle-1 {
-  left: 8%;
-  top: 25%;
-}
-
-.tech-particle-2 {
-  left: 18%;
-  top: 70%;
-
-  animation-delay: 1s;
-}
-
-.tech-particle-3 {
-  left: 30%;
-  top: 18%;
-
-  animation-delay: 2s;
-}
-
-.tech-particle-4 {
-  left: 70%;
-  top: 20%;
-
-  animation-delay: 1.5s;
-}
-
-.tech-particle-5 {
-  left: 82%;
-  top: 65%;
-
-  animation-delay: 3s;
-}
-
-.tech-particle-6 {
-  left: 60%;
-  top: 80%;
-
-  animation-delay: 2.5s;
-}
-
-.tech-particle-7 {
-  left: 45%;
-  top: 15%;
-
-  animation-delay: 4s;
-}
-
-.tech-particle-8 {
-  left: 92%;
-  top: 35%;
-
-  animation-delay: 5s;
-}
-
-.tech-particle {
   animation:
-    techParticleMove
+    particleMove
     7s
     ease-in-out
     infinite;
 }
 
-/* =========================================
-   LIGNES LUMINEUSES
-========================================= */
-
-.tech-light-line {
-  position: absolute;
-
-  width: 900px;
-  height: 1px;
-
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      rgba(70, 140, 255, 0.55),
-      transparent
-    );
-
-  box-shadow:
-    0 0 12px rgba(50, 120, 255, 0.5);
-
-  opacity: 0.45;
+.particle-1 {
+  left: 8%;
+  top: 28%;
 }
 
-/* Ligne 1 */
+.particle-2 {
+  left: 21%;
+  top: 72%;
 
-.tech-line-1 {
-  left: -150px;
-  top: 35%;
-
-  transform: rotate(18deg);
-
-  animation:
-    techLineOne
-    12s
-    linear
-    infinite;
+  animation-delay: 1.5s;
 }
 
-/* Ligne 2 */
+.particle-3 {
+  left: 76%;
+  top: 23%;
 
-.tech-line-2 {
-  right: -180px;
-  bottom: 25%;
+  animation-delay: 2s;
+}
 
-  transform: rotate(-18deg);
+.particle-4 {
+  left: 88%;
+  top: 68%;
 
-  animation:
-    techLineTwo
-    15s
-    linear
-    infinite;
+  animation-delay: 3s;
+}
+
+.particle-5 {
+  left: 48%;
+  top: 18%;
+
+  animation-delay: 1s;
+}
+
+.particle-6 {
+  left: 62%;
+  top: 82%;
+
+  animation-delay: 4s;
 }
 
 /* =========================================
    CONTENU
 ========================================= */
 
-.tech-content {
+.tech-experience-content {
   position: relative;
-
   z-index: 2;
 }
 
@@ -282,26 +268,55 @@
    TITRE
 ========================================= */
 
-.tech-heading {
+.tech-experience-heading {
   max-width: 760px;
 
-  margin: 0 auto 38px;
+  margin: 0 auto 35px;
 
   text-align: center;
 }
 
 .tech-eyebrow {
-  color: #7197ff;
+  position: relative;
 
-  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
 
+  color: #789cff;
+
+  font-size: 0.75rem;
   font-weight: 800;
 
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
 }
 
-.tech-heading h2 {
-  margin: 13px 0;
+.tech-eyebrow::before,
+.tech-eyebrow::after {
+  content: "";
+
+  width: 28px;
+  height: 2px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      #4d82ff
+    );
+}
+
+.tech-eyebrow::after {
+  background:
+    linear-gradient(
+      90deg,
+      #4d82ff,
+      transparent
+    );
+}
+
+.tech-experience-heading h2 {
+  margin: 14px 0;
 
   color: #f7f9ff;
 
@@ -309,22 +324,24 @@
 
   font-weight: 900;
 
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
-.tech-heading h2 span {
-  color: #4e7fff;
+.tech-experience-heading h2 strong {
+  color: #4d7fff;
+
+  font-weight: 900;
 
   text-shadow:
-    0 0 25px rgba(60, 120, 255, 0.3);
+    0 0 25px rgba(55, 110, 255, 0.25);
 }
 
-.tech-heading p {
-  max-width: 650px;
+.tech-experience-heading p {
+  max-width: 680px;
 
   margin: auto;
 
-  color: #aeb6c4;
+  color: #a8b0bf;
 
   line-height: 1.7;
 }
@@ -334,7 +351,7 @@
 ========================================= */
 
 .tech-products {
-  max-width: 1250px;
+  max-width: 1300px;
 
   margin: 0 auto;
 
@@ -343,7 +360,7 @@
   grid-template-columns:
     repeat(3, 1fr);
 
-  gap: 24px;
+  gap: 28px;
 }
 
 /* =========================================
@@ -357,28 +374,55 @@
 
   overflow: hidden;
 
-  border:
-    1px solid
-    rgba(80, 125, 220, 0.25);
+  border: 1px solid rgba(80, 125, 220, 0.24);
 
   border-radius: 20px;
 
   background:
     linear-gradient(
       180deg,
-      rgba(12, 25, 45, 0.7),
-      rgba(3, 8, 15, 0.95)
+      rgba(12, 25, 45, 0.65),
+      rgba(3, 8, 15, 0.96)
     );
 
   text-decoration: none;
 
   box-shadow:
-    0 25px 60px rgba(0, 0, 0, 0.45);
+    0 25px 70px rgba(0, 0, 0, 0.45),
+    inset 0 0 40px rgba(20, 80, 180, 0.04);
 
   transition:
     transform 0.4s ease,
     border-color 0.4s ease,
     box-shadow 0.4s ease;
+}
+
+.tech-product::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background:
+    linear-gradient(
+      120deg,
+      transparent 30%,
+      rgba(70, 130, 255, 0.12),
+      transparent 70%
+    );
+
+  transform: translateX(-100%);
+
+  transition: transform 0.8s ease;
+
+  z-index: 2;
+
+  pointer-events: none;
+}
+
+.tech-product:hover::before {
+  transform: translateX(100%);
 }
 
 .tech-product:hover {
@@ -388,40 +432,17 @@
     rgba(75, 130, 255, 0.65);
 
   box-shadow:
-    0 30px 80px rgba(0, 50, 150, 0.35),
-    0 0 30px rgba(40, 110, 255, 0.12);
+    0 30px 80px rgba(0, 40, 130, 0.35),
+    0 0 35px rgba(30, 100, 255, 0.10);
 }
 
 /* =========================================
    IMAGE
 ========================================= */
 
-.tech-image {
-  position: relative;
-
-  height: 255px;
-
-  overflow: hidden;
-}
-
-.tech-image::after {
-  content: "";
-
-  position: absolute;
-
-  inset: 0;
-
-  background:
-    linear-gradient(
-      180deg,
-      transparent 50%,
-      rgba(2, 6, 12, 0.9)
-    );
-}
-
-.tech-image img {
+.tech-product img {
   width: 100%;
-  height: 100%;
+  height: 250px;
 
   display: block;
 
@@ -431,24 +452,24 @@
     transform 0.6s ease;
 }
 
-.tech-product:hover .tech-image img {
+.tech-product:hover img {
   transform: scale(1.06);
 }
 
 /* =========================================
-   TEXTE
+   CONTENU CARTE
 ========================================= */
 
-.tech-product-info {
+.tech-product-content {
   position: relative;
 
-  z-index: 3;
+  z-index: 4;
 
-  padding: 20px 23px;
+  padding: 22px 24px;
 }
 
-.tech-product-info span {
-  color: #6f91ff;
+.tech-product-content span {
+  color: #6d8fff;
 
   font-size: 0.68rem;
 
@@ -457,20 +478,22 @@
   letter-spacing: 0.15em;
 }
 
-.tech-product-info h3 {
+.tech-product-content h3 {
   margin: 8px 0;
 
   color: #f5f7fb;
 
-  font-size: 1.3rem;
+  font-size: 1.35rem;
 
   font-weight: 800;
 }
 
-.tech-product-info p {
+.tech-product-content p {
   margin: 0;
 
-  color: #aeb5c1;
+  max-width: 90%;
+
+  color: #aab1bd;
 
   font-size: 0.9rem;
 
@@ -478,125 +501,184 @@
 }
 
 /* =========================================
-   ANIMATIONS ORBES
+   FLÈCHE
 ========================================= */
 
-@keyframes techOrbOne {
+.tech-arrow {
+  position: absolute;
 
+  right: 24px;
+  bottom: 22px;
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #426fff;
+
+  border-radius: 50%;
+
+  color: #78a0ff;
+
+  font-size: 1.2rem;
+
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease;
+}
+
+.tech-product:hover .tech-arrow {
+  transform: translateX(5px);
+
+  background: rgba(55, 105, 255, 0.15);
+}
+
+/* =========================================
+   INDICATEURS
+========================================= */
+
+.tech-indicators {
+  display: flex;
+
+  justify-content: center;
+
+  gap: 9px;
+
+  margin-top: 28px;
+}
+
+.tech-indicators span {
+  width: 34px;
+  height: 6px;
+
+  border-radius: 999px;
+
+  background: #27303d;
+
+  transition: 0.3s ease;
+}
+
+.tech-indicators span.active {
+  width: 58px;
+
+  background: #547fff;
+
+  box-shadow:
+    0 0 15px rgba(70, 120, 255, 0.5);
+}
+
+/* =========================================
+   ANIMATIONS DU FOND
+========================================= */
+
+@keyframes glowMove1 {
   0% {
-    transform:
-      translate(0, 0)
-      scale(1);
+    transform: translate(0, 0) scale(1);
   }
 
   50% {
-    transform:
-      translate(220px, 90px)
-      scale(1.15);
+    transform: translate(260px, 100px) scale(1.2);
   }
 
   100% {
-    transform:
-      translate(80px, 250px)
-      scale(0.9);
+    transform: translate(100px, 300px) scale(0.9);
   }
 }
 
-@keyframes techOrbTwo {
-
+@keyframes glowMove2 {
   0% {
-    transform:
-      translate(0, 0)
-      scale(1);
+    transform: translate(0, 0) scale(1);
   }
 
   50% {
-    transform:
-      translate(-220px, -100px)
-      scale(1.2);
+    transform: translate(-260px, -100px) scale(1.2);
   }
 
   100% {
-    transform:
-      translate(-100px, 150px)
-      scale(0.9);
+    transform: translate(-100px, 180px) scale(0.9);
   }
 }
 
-@keyframes techOrbThree {
-
+@keyframes glowMove3 {
   0% {
-    transform:
-      translate(-100px, 0)
-      scale(1);
+    transform: translate(-100px, 0);
   }
 
   50% {
-    transform:
-      translate(140px, -120px)
-      scale(1.2);
+    transform: translate(150px, -130px);
   }
 
   100% {
-    transform:
-      translate(-120px, -70px)
-      scale(0.9);
+    transform: translate(-150px, -80px);
   }
 }
 
 /* =========================================
-   ANIMATION PARTICULES
+   ANIMATION ORBITES
 ========================================= */
 
-@keyframes techParticleMove {
+@keyframes orbitMove1 {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(-14deg);
+  }
 
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(346deg);
+  }
+}
+
+@keyframes orbitMove2 {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(18deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(-342deg);
+  }
+}
+
+@keyframes orbitMove3 {
+  from {
+    transform:
+      translate(-50%, -50%)
+      rotate(-25deg);
+  }
+
+  to {
+    transform:
+      translate(-50%, -50%)
+      rotate(335deg);
+  }
+}
+
+/* =========================================
+   PARTICULES
+========================================= */
+
+@keyframes particleMove {
   0%,
   100% {
-    transform:
-      translate(0, 0);
+    transform: translate(0, 0);
 
     opacity: 0.2;
   }
 
   50% {
-    transform:
-      translate(35px, -55px);
+    transform: translate(35px, -55px);
 
-    opacity: 0.9;
-  }
-}
-
-/* =========================================
-   ANIMATION LIGNES
-========================================= */
-
-@keyframes techLineOne {
-
-  0% {
-    transform:
-      translateX(-300px)
-      rotate(18deg);
-  }
-
-  100% {
-    transform:
-      translateX(1500px)
-      rotate(18deg);
-  }
-}
-
-@keyframes techLineTwo {
-
-  0% {
-    transform:
-      translateX(300px)
-      rotate(-18deg);
-  }
-
-  100% {
-    transform:
-      translateX(-1500px)
-      rotate(-18deg);
+    opacity: 1;
   }
 }
 
@@ -605,13 +687,15 @@
 ========================================= */
 
 @media (max-width: 950px) {
-
   .tech-products {
     grid-template-columns: 1fr;
 
     max-width: 600px;
   }
 
+  .tech-product {
+    min-height: 400px;
+  }
 }
 
 /* =========================================
@@ -619,29 +703,35 @@
 ========================================= */
 
 @media (max-width: 600px) {
-
   .tech-experience {
-    padding: 65px 20px;
+    padding: 65px 20px 55px;
   }
 
-  .tech-heading h2 {
+  .tech-experience-heading h2 {
     font-size: 2.2rem;
   }
 
+  .tech-experience-heading p {
+    font-size: 0.9rem;
+  }
+
+  .tech-product img {
+    height: 230px;
+  }
+
   .tech-product {
-    min-height: 400px;
+    min-height: 390px;
   }
 
-  .tech-image {
-    height: 240px;
+  .tech-orbit-1 {
+    width: 700px;
   }
 
-  .tech-orb-1 {
-    left: -280px;
+  .tech-orbit-2 {
+    width: 850px;
   }
 
-  .tech-orb-2 {
-    right: -280px;
+  .tech-orbit-3 {
+    width: 1000px;
   }
-
 }

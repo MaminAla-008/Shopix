@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate, useLocation, Link } from "react-router-dom";
 import { saveOrder } from "./services/api";
+import { parseAmount } from "./utils/currency";
 
 import Navbar from "./components/Navbar/Navbar";
 import AccountModal from "./components/AccountModal/AccountModal";
@@ -8,7 +9,6 @@ import AccountModal from "./components/AccountModal/AccountModal";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import Categories from "./pages/Categories";
-import Deals from "./pages/Deals";
 import Pages from "./pages/Pages";
 import Cart from "./pages/Cart";
 import Admin from "./pages/Admin";
@@ -18,6 +18,8 @@ import Profile from "./pages/Profile";
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isAdminPage = location.pathname === "/admin";
 
   // ==========================================
   // RÉCUPÉRER LE COMPTE CONNECTÉ
@@ -35,8 +37,31 @@ function App() {
     }
 
     try {
-      return JSON.parse(saved);
+      const storedAccount = JSON.parse(saved);
+      if (
+        !storedAccount ||
+        typeof storedAccount !== "object" ||
+        typeof storedAccount.token !== "string" ||
+        !storedAccount.token ||
+        typeof (storedAccount.phone || storedAccount.username) !== "string" ||
+        !(storedAccount.phone || storedAccount.username).trim()
+      ) {
+        window.localStorage.removeItem("shopio-account");
+        return null;
+      }
+
+      const safeAccount = {
+        phone: (storedAccount.phone || storedAccount.username).trim(),
+        ...(storedAccount.backendId ? { backendId: storedAccount.backendId } : {}),
+        ...(typeof storedAccount.email === "string" ? { email: storedAccount.email } : {}),
+        token: storedAccount.token,
+        ...(storedAccount.provider ? { provider: storedAccount.provider } : {}),
+      };
+
+      window.localStorage.setItem("shopio-account", JSON.stringify(safeAccount));
+      return safeAccount;
     } catch {
+      window.localStorage.removeItem("shopio-account");
       return null;
     }
   };
@@ -257,7 +282,7 @@ function App() {
   // FINALISER LA COMMANDE
   // ==========================================
 
-  const checkout = async () => {
+  const checkout = async (paymentDetails = {}) => {
     const activeAccount =
       account || getStoredAccount();
 
@@ -290,34 +315,32 @@ function App() {
     // Référence de commande
     // ------------------------------------------
 
-    const reference = Date.now()
-      .toString()
-      .slice(-6);
+    const reference = `SHOP-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${window.crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     // ------------------------------------------
     // Calcul du total
     // ------------------------------------------
 
     const total = cart.reduce((sum, item) => {
-      const value = Number(
-        String(item.price).replace(/[^\d.]/g, "")
-      );
-
-      return (
-        sum +
-        (Number.isFinite(value) ? value : 0)
-      );
+      return sum + parseAmount(item.price);
     }, 0);
+    const shipping = cart.length > 0 ? 9.99 : 0;
 
     // ------------------------------------------
     // Données de commande
     // ------------------------------------------
 
     const purchase = {
-      client: activeAccount.phone,
       reference,
-      total,
-      items: cart.map((item) => item.name),
+      total: total + shipping,
+      paymentMethod: paymentDetails.paymentMethod || "MVola",
+      transactionReference: String(paymentDetails.transactionReference || "").trim(),
+      items: cart.map((item) => ({
+        name: item.name,
+        description: item.description || "",
+        image: item.image || "",
+        price: item.price,
+      })),
     };
 
     // ------------------------------------------
@@ -325,15 +348,17 @@ function App() {
     // ------------------------------------------
 
     try {
-      await saveOrder(purchase);
-
-      console.log(
-        "Commande enregistrée avec succès :",
-        purchase
-      );
+      const savedOrder = await saveOrder(purchase, activeAccount.token);
+      const confirmedOrder = {
+        ...purchase,
+        id: savedOrder.id,
+        reference: savedOrder.reference,
+        transactionReference: savedOrder.transactionReference,
+        paymentStatus: savedOrder.paymentStatus,
+      };
 
       setSuccessMessage(
-        `Commande confirmée ! Référence ${reference}.`
+        `Commande enregistrée, paiement en attente de vérification. Référence ${confirmedOrder.reference}.`
       );
 
       // Vider le panier seulement si SQLite
@@ -345,20 +370,20 @@ function App() {
         JSON.stringify([])
       );
 
-      navigate("/thank-you");
+      navigate("/thank-you", { state: { order: confirmedOrder } });
+      return confirmedOrder;
     } catch (error) {
       console.error(
         "Erreur d'enregistrement de commande :",
         error
       );
 
-      setSuccessMessage(
-        "Impossible d'enregistrer la commande sur le serveur. Vérifiez que le backend est disponible."
+      const orderError = new Error(
+        error.message ||
+          "Impossible d'enregistrer la commande sur le serveur. Vérifiez que le backend est disponible."
       );
-
-      // IMPORTANT :
-      // On ne vide PAS le panier si la commande
-      // n'a pas été enregistrée.
+      setSuccessMessage(orderError.message);
+      throw orderError;
     }
   };
 
@@ -368,14 +393,16 @@ function App() {
 
   return (
     <>
-      <Navbar
-        cartCount={cart.length}
-        account={account}
-        onOpenAccount={() =>
-          openAccountModal()
-        }
-        onDisconnect={handleDisconnect}
-      />
+      {!isAdminPage && (
+        <Navbar
+          cartCount={cart.length}
+          account={account}
+          onOpenAccount={() =>
+            openAccountModal()
+          }
+          onDisconnect={handleDisconnect}
+        />
+      )}
 
       <Routes>
 
@@ -428,10 +455,7 @@ function App() {
             PROMOTIONS
         ====================================== */}
 
-        <Route
-          path="/deals"
-          element={<Deals />}
-        />
+        <Route path="/deals" element={<Navigate to="/shop" replace />} />
 
         {/* ======================================
             PAGES
@@ -504,20 +528,70 @@ function App() {
           }
         />
 
+        <Route
+          path="*"
+          element={
+            <main className="page not-found-page">
+              <div className="page-header">
+                <span className="eyebrow">SHOPIX · 404</span>
+                <h1>Cette page est introuvable</h1>
+                <p>Le lien a peut-être changé. Retrouvez facilement la boutique ou l’accueil.</p>
+                <Link to="/">Retour à l’accueil</Link>
+              </div>
+            </main>
+          }
+        />
+
       </Routes>
+
+      {!isAdminPage && <footer className="site-footer">
+        <div className="site-footer-brand">
+          <Link to="/" aria-label="Shopix, accueil">
+            <strong>Shop<span>ix</span></strong>
+          </Link>
+          <p>Une sélection de téléphones, casques et écouteurs pour vos usages du quotidien.</p>
+        </div>
+
+        <nav className="site-footer-column" aria-label="Découvrir Shopix">
+          <h2>Découvrir</h2>
+          <Link to="/shop">La boutique</Link>
+          <Link to="/categories">Catégories</Link>
+          <Link to="/shop?category=phones">Téléphones</Link>
+        </nav>
+
+        <nav className="site-footer-column" aria-label="Votre compte">
+          <h2>Votre compte</h2>
+          <Link to="/profile">Mon profil</Link>
+          <Link to="/account/orders">Mes commandes</Link>
+          <Link to="/cart">Mon panier ({cart.length})</Link>
+        </nav>
+
+        <nav className="site-footer-column" aria-label="Informations et aide">
+          <h2>Aide et informations</h2>
+          <Link to="/pages#delivery">Livraison</Link>
+          <Link to="/pages#returns">Retours</Link>
+          <Link to="/pages#contact">Centre d’aide</Link>
+        </nav>
+
+        <p className="site-footer-note">
+          Les paiements MVola restent en attente jusqu’à vérification du transfert par le vendeur.
+        </p>
+      </footer>}
 
       {/* ========================================
           MODAL COMPTE
       ======================================== */}
 
-      <AccountModal
-        isOpen={isAccountModalOpen}
-        onClose={() => {
-          setIsAccountModalOpen(false);
-          setPendingAction(null);
-        }}
-        onSuccess={handleAccountSuccess}
-      />
+      {!isAdminPage && (
+        <AccountModal
+          isOpen={isAccountModalOpen}
+          onClose={() => {
+            setIsAccountModalOpen(false);
+            setPendingAction(null);
+          }}
+          onSuccess={handleAccountSuccess}
+        />
+      )}
     </>
   );
 }

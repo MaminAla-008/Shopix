@@ -1,4 +1,4 @@
-@import "./variables";
+@use "./variables" as *;
 
 /* =========================================================
    PAGE PANIER
@@ -698,5 +698,600 @@
         }
       }
     }
+  }
+}
+
+/* ================================
+   PAIEMENT MVOLA - SHOPIX
+================================ */
+
+.mvola-open-button,
+.mvola-submit-button {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #2679ff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1765e8, #348cff);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mvola-open-button:hover,
+.mvola-submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(38, 121, 255, 0.25);
+}
+
+.mvola-icon {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #ffdf35;
+  color: #171717;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.mvola-payment {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(65, 135, 255, 0.35);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(38, 121, 255, 0.13),
+      transparent 45%
+    ),
+    #10131a;
+  color: #f5f7ff;
+  animation: mvola-appear 0.3s ease both;
+}
+
+.mvola-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.mvola-heading h3 {
+  margin: 0 0 5px;
+  font-size: 19px;
+}
+
+.mvola-heading p {
+  margin: 0;
+  color: #9ba7bd;
+  font-size: 13px;
+}
+
+.mvola-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.mvola-amount span,
+.mvola-recipient span {
+  color: #aab4c7;
+  font-size: 13px;
+}
+
+.mvola-amount strong {
+  color: #fff;
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.mvola-recipient {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 15px;
+  border-radius: 12px;
+  background: rgba(38, 121, 255, 0.09);
+}
+
+.mvola-recipient strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.mvola-not-configured {
+  color: #ffb454;
+  font-size: 14px !important;
+}
+
+.mvola-instructions {
+  margin: 22px 0;
+}
+
+.mvola-instructions h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.mvola-instructions ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+  color: #c2ccdc;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.mvola-payment form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mvola-payment label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mvola-payment input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #343c4d;
+  border-radius: 10px;
+  outline: none;
+  background: #090b10;
+  color: #fff;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.mvola-payment input:focus {
+  border-color: #438cff;
+  box-shadow: 0 0 0 3px rgba(67, 140, 255, 0.13);
+}
+
+.mvola-payment input::placeholder {
+  color: #778196;
+}
+
+.mvola-warning {
+  margin: 3px 0 8px;
+  color: #ffcf83;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.mvola-error {
+  margin: 0;
+  color: #ff7777;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mvola-cancel-button {
+  min-height: 44px;
+  border: 1px solid #343c4d;
+  border-radius: 10px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.mvola-cancel-button:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mvola-pending {
+  margin-top: 20px;
+  padding: 22px 16px;
+  border: 1px solid rgba(255, 190, 70, 0.3);
+  border-radius: 16px;
+  background: rgba(255, 190, 70, 0.06);
+  text-align: center;
+}
+
+.mvola-pending-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: rgba(255, 190, 70, 0.15);
+  color: #ffcf69;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.mvola-pending h3 {
+  margin: 0 0 10px;
+  color: #fff;
+}
+
+.mvola-pending p {
+  color: #bac4d5;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mvola-pending span {
+  display: block;
+  margin-top: 12px;
+  color: #ffcf69;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@keyframes mvola-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .mvola-payment {
+    padding: 15px;
+  }
+
+  .mvola-amount strong {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvola-payment {
+    animation: none;
+  }
+
+  .mvola-open-button,
+  .mvola-submit-button {
+    transition: none;
+  }
+}
+
+.page.cart-page {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 8% 38%,
+      rgba($secondary, 0.08),
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 92% 74%,
+      rgba($primary, 0.09),
+      transparent 34%
+    ),
+    $background;
+
+  .page-header {
+    .eyebrow {
+      padding: 8px 14px;
+      border: 1px solid rgba($primary, 0.25);
+      border-radius: 999px;
+      background: rgba($primary, 0.08);
+      letter-spacing: 0.2em;
+    }
+
+    h1 span {
+      background: linear-gradient(100deg, $primary, $secondary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+  }
+
+  .empty-cart {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba($primary, 0.3);
+    background:
+      radial-gradient(circle at 50% 0, rgba($primary, 0.16), transparent 58%),
+      rgba(20, 21, 31, 0.92);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    &::before {
+      content: "🛍️";
+      display: grid;
+      width: 72px;
+      height: 72px;
+      place-items: center;
+      margin: 0 auto 22px;
+      border: 1px solid rgba($primary, 0.3);
+      border-radius: 22px;
+      background: rgba($primary, 0.12);
+      font-size: 2rem;
+    }
+  }
+
+  .cart-layout {
+    max-width: 1220px;
+    gap: 32px;
+  }
+
+  .cart-items {
+    gap: 16px;
+  }
+
+  .cart-item {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr) auto;
+    gap: 22px;
+    padding: 20px;
+    border-color: rgba($primary, 0.18);
+    background:
+      linear-gradient(125deg, rgba($primary, 0.13), rgba(255, 255, 255, 0.025)),
+      rgba(18, 19, 28, 0.88);
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: rgba($primary, 0.52);
+      box-shadow: 0 22px 42px rgba(0, 0, 0, 0.32);
+    }
+
+    img {
+      width: 124px;
+      height: 124px;
+      padding: 6px;
+      box-sizing: border-box;
+      background: linear-gradient(145deg, #242638, #11131b);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    > button {
+      padding: 10px 17px;
+      border-color: rgba(255, 110, 110, 0.22);
+      background: rgba(255, 82, 82, 0.07);
+      color: #ffc0c0;
+
+      &:hover {
+        background: rgba(255, 82, 82, 0.15);
+        border-color: rgba(255, 110, 110, 0.48);
+        color: #fff;
+      }
+    }
+  }
+
+  .cart-summary {
+    border-color: rgba($primary, 0.32);
+    background:
+      radial-gradient(circle at 100% 0, rgba($secondary, 0.14), transparent 38%),
+      linear-gradient(155deg, rgba($primary, 0.15), rgba(17, 18, 27, 0.96) 60%);
+    box-shadow:
+      0 24px 54px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+    h2 {
+      font-size: 1.4rem;
+      letter-spacing: -0.025em;
+    }
+
+    .summary-badges span {
+      border-color: rgba($primary, 0.16);
+      background: rgba($primary, 0.08);
+      color: #d7dcf2;
+    }
+
+    .total-line {
+      border-top-color: rgba($primary, 0.28);
+
+      strong {
+        background: linear-gradient(100deg, #fff, $primary);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+      }
+    }
+
+    > button:not(.mvola-open-button):not(.mvola-submit-button):not(.mvola-cancel-button) {
+      box-shadow: 0 14px 30px rgba($primary, 0.3);
+    }
+
+    .mvola-open-button,
+    .mvola-payment .mvola-submit-button {
+      min-height: 54px;
+      margin-top: 14px;
+      border: 1px solid rgba(91, 160, 255, 0.8);
+      border-radius: 14px;
+      background: linear-gradient(120deg, #1556cc, #3189ff);
+      box-shadow: 0 12px 26px rgba(30, 111, 245, 0.24);
+      color: #fff;
+      font-weight: 800;
+
+      &:hover {
+        background: linear-gradient(120deg, #1e67e8, #51a0ff);
+        box-shadow: 0 16px 30px rgba(30, 111, 245, 0.34);
+      }
+
+      &:focus-visible {
+        outline: 3px solid rgba(116, 179, 255, 0.65);
+        outline-offset: 3px;
+      }
+    }
+
+    .mvola-payment .mvola-cancel-button {
+      min-height: 46px;
+      margin-top: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: none;
+      color: #d3d9e7;
+
+      &:hover {
+        transform: none;
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+    }
+  }
+
+  .mvola-payment {
+    border-color: rgba(73, 145, 255, 0.42);
+    background:
+      radial-gradient(circle at 100% 0, rgba(43, 129, 255, 0.18), transparent 42%),
+      linear-gradient(155deg, #171d2a, #10131a 72%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .mvola-instructions ol {
+    padding: 0;
+    list-style: none;
+    counter-reset: payment-step;
+
+    li {
+      position: relative;
+      min-height: 38px;
+      box-sizing: border-box;
+      padding: 9px 10px 9px 43px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      counter-increment: payment-step;
+
+      &::before {
+        content: counter(payment-step);
+        position: absolute;
+        top: 50%;
+        left: 10px;
+        display: grid;
+        width: 23px;
+        height: 23px;
+        place-items: center;
+        transform: translateY(-50%);
+        border-radius: 50%;
+        background: rgba(67, 140, 255, 0.2);
+        color: #8bbaff;
+        font-size: 0.75rem;
+        font-weight: 800;
+      }
+    }
+  }
+
+  .mvola-warning,
+  .mvola-error {
+    padding: 11px 12px;
+    border-radius: 10px;
+  }
+
+  .mvola-warning {
+    border: 1px solid rgba(255, 190, 70, 0.2);
+    background: rgba(255, 190, 70, 0.07);
+  }
+
+  .mvola-error {
+    border: 1px solid rgba(255, 100, 100, 0.25);
+    background: rgba(255, 82, 82, 0.08);
+  }
+
+  .mvola-pending {
+    border-color: rgba(255, 190, 70, 0.4);
+    background: linear-gradient(145deg, rgba(255, 190, 70, 0.1), rgba(255, 255, 255, 0.025));
+  }
+
+  .checkout-success {
+    border-color: rgba(91, 215, 151, 0.32);
+    background: linear-gradient(120deg, rgba(43, 177, 108, 0.14), rgba($primary, 0.1));
+  }
+
+  @media (max-width: 950px) {
+    .cart-layout {
+      gap: 22px;
+    }
+  }
+
+  @media (max-width: 650px) {
+    .cart-item {
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 14px;
+
+      img {
+        width: 88px;
+        height: 88px;
+      }
+
+      > div {
+        grid-column: 2;
+      }
+
+      > button {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+    }
+
+    .cart-summary {
+      border-radius: 18px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .cart-item {
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 12px;
+      padding: 13px;
+
+      img {
+        width: 72px;
+        height: 72px;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page.cart-page .cart-item,
+  .page.cart-page .cart-item img,
+  .page.cart-page .empty-cart a,
+  .page.cart-page .cart-summary button {
+    transition: none;
   }
 }

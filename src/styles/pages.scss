@@ -1,4 +1,4 @@
-@import "./variables";
+@use "./variables" as *;
 
 .page {
   min-height: calc(100vh - 120px);
@@ -181,6 +181,31 @@
         color: $textGray;
         line-height: 1.7;
         margin-bottom: 24px;
+      }
+
+      .thank-you-order-details {
+        margin: 0 0 24px;
+        padding: 16px;
+        border: 1px solid rgba($primary, 0.2);
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.14);
+        text-align: left;
+
+        p {
+          margin: 0;
+          padding: 7px 0;
+          overflow-wrap: anywhere;
+          font-size: 0.9rem;
+        }
+
+        strong {
+          color: $text;
+        }
+
+        .thank-you-payment-status {
+          color: #f5c76e;
+          font-weight: 700;
+        }
       }
     }
 

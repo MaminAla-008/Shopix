@@ -28,10 +28,6 @@ const categoryShowcase = [
 const Home = () => {
   return (
     <main className="home-page">
-
-      {/* =========================
-          HERO
-      ========================= */}
       <Hero />
       <TechExperience categories={categoryShowcase} />
     </main>
