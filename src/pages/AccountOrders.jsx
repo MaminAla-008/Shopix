@@ -6,6 +6,16 @@ import HeroBackground from "../components/Hero/HeroBackground";
 import "../styles/pages.scss";
 import "../styles/AccountOrders.scss";
 
+const orderStatusLabels = {
+  awaiting_payment: "En attente de paiement",
+  paid: "Payée",
+  preparing: "En préparation",
+  shipped: "Expédiée",
+  delivered: "Livrée",
+  cancelled: "Annulée",
+  refunded: "Remboursée",
+};
+
 const AccountOrders = ({ account }) => {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState("");
@@ -97,9 +107,14 @@ const AccountOrders = ({ account }) => {
                 <span className="order-payment-status">
                   {order.payment_status === "verified"
                     ? "Paiement validé"
+                    : order.payment_status === "refunded"
+                      ? "Remboursement effectué"
                     : order.payment_status === "rejected"
                       ? "Achat refusé : le montant reçu ne correspond pas au montant attendu."
                     : "Paiement en attente de vérification"}
+                </span>
+                <span className="order-delivery-status">
+                  Statut : {orderStatusLabels[order.order_status] || "En attente de paiement"}
                 </span>
               </div>
               <ul className="order-items">

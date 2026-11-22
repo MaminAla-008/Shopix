@@ -463,6 +463,24 @@
   line-height: 1.6;
 }
 
+.product-availability {
+  margin: -8px 0 12px;
+  color: #438d54;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.product-availability.is-unavailable {
+  color: #c24f4f;
+}
+
+.shop-availability-error {
+  margin: 0 0 16px;
+  color: #c24f4f;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
 
 .product-bottom {
   display: flex;
@@ -513,6 +531,13 @@
   color: white;
 
   transform: scale(1.08);
+}
+
+.quick-cart:disabled,
+.card-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
 }
 
 

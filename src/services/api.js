@@ -99,9 +99,38 @@ export const fetchMyOrders = (token) =>
     headers: adminHeaders(token),
   });
 
+export const fetchProductAvailability = () =>
+  apiRequest("/api/auth/products/availability");
+
 export const fetchPaymentAlerts = (token) =>
   apiRequest("/api/auth/admin/payment-alerts", {
     headers: adminHeaders(token),
+  });
+
+export const resolveLatePaymentAlert = (id, action, token) =>
+  apiRequest(`/api/auth/admin/payment-alerts/${encodeURIComponent(id)}/resolve`, {
+    method: "PATCH",
+    headers: adminHeaders(token),
+    body: JSON.stringify({ action }),
+  });
+
+export const syncAdminCatalog = (products, token) =>
+  apiRequest("/api/auth/admin/catalog/sync", {
+    method: "POST",
+    headers: adminHeaders(token),
+    body: JSON.stringify({ products }),
+  });
+
+export const fetchInventory = (token) =>
+  apiRequest("/api/auth/admin/inventory", {
+    headers: adminHeaders(token),
+  });
+
+export const updateProductStock = (id, stockOnHand, token) =>
+  apiRequest(`/api/auth/admin/inventory/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: adminHeaders(token),
+    body: JSON.stringify({ stock_on_hand: stockOnHand }),
   });
 
 export const deleteOrder = (id, token) =>
@@ -115,4 +144,11 @@ export const verifyOrderPayment = (id, token) =>
     method: "PATCH",
     headers: adminHeaders(token),
     body: JSON.stringify({ status: "verified" }),
+  });
+
+export const updateOrderStatus = (id, status, token) =>
+  apiRequest(`/api/auth/admin/orders/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    headers: adminHeaders(token),
+    body: JSON.stringify({ status }),
   });

@@ -1052,7 +1052,7 @@ $admin-cyan: #16d9df;
 .admin-recent-row {
   display: grid;
   min-width: 0;
-  grid-template-columns: 28px minmax(80px, 1fr) minmax(65px, 0.85fr) auto 27px 27px;
+  grid-template-columns: 28px minmax(80px, 1fr) minmax(65px, 0.85fr) auto 27px minmax(75px, auto) 27px;
   align-items: center;
   gap: 8px;
   padding: 10px 0;
@@ -1107,6 +1107,25 @@ $admin-cyan: #16d9df;
 
   .admin-payment-status.is-rejected {
     color: #ff858d;
+  }
+
+  .admin-order-status {
+    color: #8bc7df;
+  }
+}
+
+.admin-order-status-select {
+  max-width: 110px;
+  padding: 6px 5px;
+  border: 1px solid rgba(129, 166, 188, 0.25);
+  border-radius: 7px;
+  background: #101a20;
+  color: #cce2e8;
+  font-size: 0.58rem;
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.55;
   }
 }
 
@@ -1168,6 +1187,43 @@ $admin-cyan: #16d9df;
   li small {
     color: #bd9a9e;
     line-height: 1.5;
+  }
+
+  .admin-payment-alert-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+
+    button {
+      padding: 7px 10px;
+      border: 1px solid rgba(104, 217, 163, 0.3);
+      border-radius: 7px;
+      background: rgba(65, 216, 151, 0.08);
+      color: #a7e8c7;
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: rgba(65, 216, 151, 0.16);
+      }
+
+      &:disabled {
+        cursor: wait;
+        opacity: 0.55;
+      }
+    }
+
+    button.is-refund {
+      border-color: rgba(255, 190, 96, 0.3);
+      background: rgba(255, 190, 96, 0.07);
+      color: #f0c780;
+
+      &:hover:not(:disabled) {
+        background: rgba(255, 190, 96, 0.14);
+      }
+    }
   }
 }
 
@@ -1352,7 +1408,7 @@ $admin-cyan: #16d9df;
   }
 
   .admin-recent-row {
-    grid-template-columns: 26px minmax(70px, 1fr) auto 26px 26px;
+    grid-template-columns: 26px minmax(70px, 1fr) auto 26px minmax(70px, auto) 26px;
   }
 
   .admin-recent-date {
@@ -1489,7 +1545,7 @@ $admin-cyan: #16d9df;
   }
 
   .admin-recent-row {
-    grid-template-columns: 27px minmax(65px, 1fr) auto 26px 26px;
+    grid-template-columns: 27px minmax(65px, 1fr) auto 26px minmax(70px, auto) 26px;
     gap: 7px;
   }
 
@@ -1520,4 +1576,78 @@ $admin-cyan: #16d9df;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.admin-inventory-panel {
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.admin-inventory-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-inventory-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 13px 15px;
+    border-bottom: 1px solid $admin-border;
+    text-align: left;
+  }
+
+  th {
+    color: $admin-muted;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  td {
+    color: $admin-text;
+    font-size: 12px;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.admin-inventory-product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+
+  img {
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+    object-fit: cover;
+  }
+}
+
+.admin-inventory-table input {
+  width: 96px;
+  padding: 8px 9px;
+  border: 1px solid $admin-border;
+  border-radius: 7px;
+  color: $admin-text;
+  background: $admin-bg;
+}
+
+.admin-stock-save {
+  padding: 8px 10px;
+  border: 1px solid rgba(22, 217, 223, 0.35);
+  border-radius: 7px;
+  color: $admin-text;
+  background: rgba(22, 217, 223, 0.1);
+  white-space: nowrap;
+}
+
+.admin-stock-save:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }

@@ -24,10 +24,16 @@ import {
   deleteOrder,
   deleteUser,
   fetchOrders,
+  fetchInventory,
   fetchPaymentAlerts,
   fetchUsers,
+  resolveLatePaymentAlert,
+  syncAdminCatalog,
+  updateProductStock,
+  updateOrderStatus,
   verifyOrderPayment,
 } from "../services/api";
+import { catalogProducts } from "./Shop";
 import "../styles/pages.scss";
 import "../styles/Admin.scss";
 
@@ -52,6 +58,26 @@ const formatMoney = (value) =>
     maximumFractionDigits: 2,
     })} Ar`;
 
+const orderStatusLabels = {
+  awaiting_payment: "En attente de paiement",
+  paid: "Payée",
+  preparing: "En préparation",
+  shipped: "Expédiée",
+  delivered: "Livrée",
+  cancelled: "Annulée",
+  refunded: "Remboursée",
+};
+
+const orderStatusChoices = {
+  awaiting_payment: ["cancelled"],
+  paid: ["preparing"],
+  preparing: ["shipped"],
+  shipped: ["delivered"],
+  delivered: ["refunded"],
+  cancelled: [],
+  refunded: [],
+};
+
 const getSparklinePoints = (values) => {
   const maximum = Math.max(...values, 1);
   return values
@@ -71,6 +97,8 @@ const Admin = () => {
   const [users, setUsers] = useState([]);
   const [purchases, setPurchases] = useState([]);
   const [paymentAlerts, setPaymentAlerts] = useState([]);
+  const [inventory, setInventory] = useState([]);
+  const [stockDrafts, setStockDrafts] = useState({});
   const [loadError, setLoadError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
   const [pendingAction, setPendingAction] = useState("");
@@ -96,8 +124,13 @@ const Admin = () => {
         fetchUsers(token),
         fetchOrders(token),
       ]);
+      const backendInventory = await fetchInventory(token);
       setUsers(normalizeUsers(backendUsers));
       setPurchases(backendOrders);
+      setInventory(backendInventory);
+      setStockDrafts(Object.fromEntries(
+        backendInventory.map((product) => [product.id, String(product.stock_on_hand)])
+      ));
       try {
         setPaymentAlerts(await fetchPaymentAlerts(token));
       } catch (error) {
@@ -128,7 +161,9 @@ const Admin = () => {
 
   useEffect(() => {
     if (!adminToken) return undefined;
-    loadData(adminToken);
+    syncAdminCatalog(catalogProducts, adminToken)
+      .then(() => loadData(adminToken))
+      .catch((error) => setLoadError(error.message || "Impossible de charger le catalogue."));
     const refreshTimer = window.setInterval(() => loadData(adminToken), 15000);
     return () => window.clearInterval(refreshTimer);
   }, [adminToken]);
@@ -240,13 +275,107 @@ const Admin = () => {
       setPurchases((currentPurchases) =>
         currentPurchases.map((currentPurchase) =>
           currentPurchase.id === purchase.id
-            ? { ...currentPurchase, payment_status: result.order.payment_status }
+            ? {
+                ...currentPurchase,
+                payment_status: result.order.payment_status,
+                order_status: result.order.order_status,
+              }
             : currentPurchase
         )
       );
       setActionMessage("Le paiement MVola a été validé après vérification de la référence.");
     } catch (error) {
       setLoadError(error.message || "Impossible de vérifier ce paiement.");
+    } finally {
+      setPendingAction("");
+    }
+  };
+
+  const handleUpdateOrderStatus = async (purchase, status) => {
+    if (status === "cancelled" &&
+        !window.confirm(`Annuler la commande ${purchase.reference} ?`)) {
+      return;
+    }
+
+    setPendingAction(`status-${purchase.id}`);
+    setActionMessage("");
+    setLoadError("");
+    try {
+      const result = await updateOrderStatus(purchase.id, status, adminToken);
+      setPurchases((current) =>
+        current.map((order) =>
+          order.id === purchase.id
+            ? { ...order, order_status: result.order_status }
+            : order
+        )
+      );
+      setActionMessage(`Commande ${purchase.reference} : ${orderStatusLabels[status]}.`);
+    } catch (error) {
+      setLoadError(error.message || "Impossible de modifier le statut de la commande.");
+    } finally {
+      setPendingAction("");
+    }
+  };
+
+  const handleResolveLatePayment = async (alert, action) => {
+    const confirmation = action === "fulfill"
+      ? `Après vérification du transfert ${alert.transaction_reference} sur MVola, voulez-vous accepter la commande n° ${alert.order_id} si le stock est suffisant ?`
+      : `Confirmez-vous que le remboursement du transfert ${alert.transaction_reference} a déjà été effectué manuellement via MVola ?`;
+    if (!window.confirm(confirmation)) return;
+
+    setPendingAction(`alert-${alert.id}`);
+    setActionMessage("");
+    setLoadError("");
+    try {
+      const result = await resolveLatePaymentAlert(alert.id, action, adminToken);
+      setPaymentAlerts((current) =>
+        current.filter((currentAlert) => currentAlert.id !== alert.id)
+      );
+      setPurchases((current) =>
+        current.map((purchase) =>
+          purchase.id === result.order.id
+            ? {
+                ...purchase,
+                payment_status: result.order.payment_status,
+                order_status: result.order.order_status,
+              }
+            : purchase
+        )
+      );
+      if (result.inventory.length > 0) {
+        setInventory((current) =>
+          current.map((product) => {
+            const updated = result.inventory.find((item) => item.id === product.id);
+            return updated ? { ...product, ...updated } : product;
+          })
+        );
+      }
+      setActionMessage(result.message);
+    } catch (error) {
+      setLoadError(error.message || "Impossible de traiter ce paiement tardif.");
+    } finally {
+      setPendingAction("");
+    }
+  };
+
+  const handleSaveStock = async (product) => {
+    const stockOnHand = Number(stockDrafts[product.id]);
+    if (!Number.isSafeInteger(stockOnHand) || stockOnHand < 0) {
+      setLoadError("Saisissez une quantité entière positive ou nulle.");
+      return;
+    }
+
+    setPendingAction(`stock-${product.id}`);
+    setLoadError("");
+    setActionMessage("");
+    try {
+      const updated = await updateProductStock(product.id, stockOnHand, adminToken);
+      setInventory((current) =>
+        current.map((item) => item.id === updated.id ? { ...item, ...updated } : item)
+      );
+      setActionMessage(`Stock de « ${updated.name} » mis à jour.`);
+    } catch (error) {
+      setLoadError(error.message || "Impossible de mettre à jour le stock.");
     } finally {
       setPendingAction("");
     }
@@ -444,6 +573,7 @@ const Admin = () => {
           <a className={activeSection === "dashboard" ? "is-active" : ""} href="#dashboard" onClick={(event) => navigateToSection(event, "dashboard")}><FaTachometerAlt /> Tableau de bord</a>
           <a className={activeSection === "orders" ? "is-active" : ""} href="#orders" onClick={(event) => navigateToSection(event, "orders")}><FaShoppingBag /> Commandes <span>{stats.purchases}</span></a>
           <a className={activeSection === "products" ? "is-active" : ""} href="#products" onClick={(event) => navigateToSection(event, "products")}><FaBoxOpen /> Produits</a>
+          <a className={activeSection === "inventory" ? "is-active" : ""} href="#inventory" onClick={(event) => navigateToSection(event, "inventory")}><FaBoxOpen /> Stock</a>
           <a className={activeSection === "customers" ? "is-active" : ""} href="#customers" onClick={(event) => navigateToSection(event, "customers")}><FaUsers /> Clients <span>{stats.accounts}</span></a>
           <a className={activeSection === "analytics" ? "is-active" : ""} href="#analytics" onClick={(event) => navigateToSection(event, "analytics")}><FaChartBar /> Analyses</a>
           <button type="button" onClick={() => loadData(adminToken)} disabled={isRefreshing}>
@@ -500,7 +630,7 @@ const Admin = () => {
               <div className="admin-payment-alerts-heading">
                 <FaExclamationTriangle />
                 <div>
-                  <h2>Paiement détecté différent</h2>
+                  <h2>Paiements à traiter</h2>
                   <p>{paymentAlerts.length} transfert(s) à vérifier</p>
                 </div>
               </div>
@@ -521,11 +651,95 @@ const Admin = () => {
                       {alert.sender_phone ? ` · Client : ${alert.sender_phone}` : ""}
                       {` · ${formatDate(alert.created_at)}`}
                     </small>
+                    {alert.alert_type === "late_payment" && (
+                      <div className="admin-payment-alert-actions">
+                        <button
+                          type="button"
+                          disabled={Boolean(pendingAction)}
+                          onClick={() => handleResolveLatePayment(alert, "fulfill")}
+                        >
+                          {pendingAction === `alert-${alert.id}` ? "Traitement…" : "Accepter si stock disponible"}
+                        </button>
+                        <button
+                          type="button"
+                          className="is-refund"
+                          disabled={Boolean(pendingAction)}
+                          onClick={() => handleResolveLatePayment(alert, "refunded")}
+                        >
+                          Confirmer le remboursement effectué
+                        </button>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
             </section>
           )}
+
+          <section className="admin-panel-card admin-inventory-panel" id="inventory">
+            <div className="admin-panel-heading">
+              <div><h2>Gestion du stock</h2><p>Le stock est décrémenté lorsque le paiement est vérifié.</p></div>
+              <span className="admin-count-badge">{inventory.length} articles</span>
+            </div>
+            {inventory.length ? (
+              <div className="admin-inventory-table-wrap">
+                <table className="admin-inventory-table">
+                  <thead>
+                    <tr>
+                      <th>PRODUIT</th>
+                      <th>EN STOCK</th>
+                      <th>RÉSERVÉ</th>
+                      <th>DISPONIBLE</th>
+                      <th>QUANTITÉ À DÉFINIR</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inventory.map((product) => (
+                      <tr key={product.id}>
+                        <td>
+                          <span className="admin-inventory-product">
+                            {product.image && <img src={product.image} alt="" loading="lazy" />}
+                            <strong>{product.name}</strong>
+                          </span>
+                        </td>
+                        <td>{product.stock_on_hand}</td>
+                        <td>{product.reserved}</td>
+                        <td>{product.available}</td>
+                        <td>
+                          <input
+                            type="number"
+                            min={product.reserved}
+                            step="1"
+                            value={stockDrafts[product.id] ?? ""}
+                            onChange={(event) =>
+                              setStockDrafts((current) => ({
+                                ...current,
+                                [product.id]: event.target.value,
+                              }))
+                            }
+                            aria-label={`Stock disponible pour ${product.name}`}
+                          />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="admin-stock-save"
+                            onClick={() => handleSaveStock(product)}
+                            disabled={pendingAction === `stock-${product.id}`}
+                          >
+                            {pendingAction === `stock-${product.id}` ? "Enregistrement…" : "Enregistrer"}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="admin-empty-state"><FaBoxOpen /><p>Le catalogue est en cours de chargement.</p></div>
+            )}
+          </section>
 
           <section className="admin-stats-grid" aria-label="Indicateurs clés">
             <article className="admin-stat-card stat-cyan">
@@ -686,17 +900,24 @@ const Admin = () => {
                         <small className={`admin-payment-status ${purchase.payment_status === "verified" ? "is-verified" : ""} ${purchase.payment_status === "rejected" ? "is-rejected" : ""}`}>
                           {purchase.payment_status === "verified"
                             ? "Paiement validé"
+                            : purchase.payment_status === "refunded"
+                              ? "Remboursement effectué"
                             : purchase.payment_status === "rejected"
                               ? "Achat refusé : montant différent"
                               : "En attente de vérification"}
                         </small>
+                        <small className="admin-order-status">
+                          Livraison : {orderStatusLabels[purchase.order_status] || "En attente de paiement"}
+                        </small>
                       </span>
                       <span className="admin-recent-date">{formatDate(purchase.created_at)}</span>
                       <strong className="admin-recent-total">{formatMoney(purchase.total)}</strong>
-                      {purchase.payment_status === "verified" ? (
-                        <span className="admin-verified-mark" title="Paiement validé" aria-label="Paiement validé"><FaCheck /></span>
+                      {purchase.payment_status === "verified" || purchase.payment_status === "refunded" ? (
+                        <span className="admin-verified-mark" title={purchase.payment_status === "refunded" ? "Remboursement effectué" : "Paiement validé"} aria-label={purchase.payment_status === "refunded" ? "Remboursement effectué" : "Paiement validé"}><FaCheck /></span>
                       ) : purchase.payment_status === "rejected" ? (
                         <span className="admin-rejected-mark" title="Paiement différent détecté" aria-label="Paiement différent détecté"><FaExclamationTriangle /></span>
+                      ) : purchase.order_status !== "awaiting_payment" ? (
+                        <span className="admin-rejected-mark" title="Paiement à traiter manuellement : commande annulée" aria-label="Paiement à traiter manuellement"><FaExclamationTriangle /></span>
                       ) : (
                         <button
                           type="button"
@@ -708,6 +929,24 @@ const Admin = () => {
                         >
                           {pendingAction === `payment-${purchase.id}` ? <FaSyncAlt className="is-spinning" /> : <FaCheck />}
                         </button>
+                      )}
+                      {(orderStatusChoices[purchase.order_status] || []).length > 0 && (
+                        <select
+                          className="admin-order-status-select"
+                          aria-label={`Modifier le statut de la commande ${purchase.reference}`}
+                          value=""
+                          disabled={Boolean(pendingAction)}
+                          onChange={(event) => {
+                            if (event.target.value) {
+                              handleUpdateOrderStatus(purchase, event.target.value);
+                            }
+                          }}
+                        >
+                          <option value="">Statut…</option>
+                          {orderStatusChoices[purchase.order_status].map((status) => (
+                            <option key={status} value={status}>{orderStatusLabels[status]}</option>
+                          ))}
+                        </select>
                       )}
                       <button
                         type="button"

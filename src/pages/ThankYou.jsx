@@ -24,10 +24,20 @@ const ThankYou = () => {
             <p className="thank-you-payment-status">
               Statut : {order.paymentStatus === "verified"
                 ? "paiement validé"
+                : order.paymentStatus === "refunded"
+                  ? "remboursement effectué"
                 : order.paymentStatus === "rejected"
                   ? "achat refusé, paiement différent détecté"
+                  : order.paymentStatus === "review"
+                    ? "paiement reçu après expiration, vérification manuelle requise"
                   : "en attente de réception du transfert"}
             </p>
+            {order.orderStatus === "awaiting_payment" && (
+              <p>
+                Les articles sont réservés pendant 15 minutes. Sans paiement vérifié
+                avant ce délai, la commande sera automatiquement annulée.
+              </p>
+            )}
           </div>
         )}
         <div className="thank-you-actions">

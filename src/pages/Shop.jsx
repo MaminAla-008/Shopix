@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import "../styles/Shop.scss";
 import ProductImageViewer from "../components/ProductImageViewer/ProductImageViewer";
 import { formatProductPrice } from "../utils/currency";
+import { fetchProductAvailability } from "../services/api";
 import {
   FaStar,
   FaShoppingCart,
@@ -501,6 +502,7 @@ const expandedPhoneCatalog = [
 }));
 
 const products = [...baseProducts, ...expandedPhoneCatalog];
+export { products as catalogProducts };
 
 const categories = [
   {
@@ -594,6 +596,25 @@ export default function Shop({
   const selectedBrand = searchParams.get("brand");
   const searchQuery = (searchParams.get("q") || "").trim();
   const brandSelectorRef = useRef(null);
+  const [availability, setAvailability] = useState(null);
+  const [availabilityError, setAvailabilityError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetchProductAvailability()
+      .then((productsAvailability) => {
+        if (active) setAvailability(productsAvailability);
+      })
+      .catch((error) => {
+        if (active) {
+          setAvailabilityError(error.message || "Impossible de charger la disponibilité des articles.");
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const scrollBrandSelector = (direction) => {
     brandSelectorRef.current?.scrollBy({
@@ -767,11 +788,20 @@ export default function Shop({
 
         </div>
 
+        {availabilityError && (
+          <p className="shop-availability-error" role="status">{availabilityError}</p>
+        )}
 
         <div className="product-grid">
 
-          {visibleProducts.map((item) => (
+          {visibleProducts.map((item) => {
+            const stock = availability?.find(
+              (product) => Number(product.id) === Number(item.id)
+            );
+            const outOfStock = availability !== null &&
+              (!stock || Number(stock.available) <= 0);
 
+            return (
             <article
               className="card"
               key={item.id}
@@ -817,6 +847,15 @@ export default function Shop({
                   {item.description}
                 </p>
 
+                <p className={`product-availability${outOfStock ? " is-unavailable" : ""}`}>
+                  {availability === null
+                    ? "Vérification du stock…"
+                    : stock
+                      ? Number(stock.available) > 0
+                        ? `${stock.available} disponible(s)`
+                        : "Indisponible"
+                      : "Stock non renseigné"}
+                </p>
 
                 <div className="product-bottom">
 
@@ -825,6 +864,7 @@ export default function Shop({
                   <button
                     type="button"
                     className="quick-cart"
+                    disabled={outOfStock}
                     onClick={() =>
                       onAddToCart?.(item)
                     }
@@ -840,6 +880,7 @@ export default function Shop({
 
                   <button
                     type="button"
+                    disabled={outOfStock}
                     onClick={() =>
                       onAddToCart?.(item)
                     }
@@ -850,6 +891,7 @@ export default function Shop({
                   <button
                     type="button"
                     className="buy-button"
+                    disabled={outOfStock}
                     onClick={() =>
                       onBuyNow?.(item)
                     }
@@ -862,8 +904,8 @@ export default function Shop({
               </div>
 
             </article>
-
-          ))}
+            );
+          })}
 
         </div>
 

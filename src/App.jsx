@@ -336,6 +336,7 @@ function App() {
       paymentMethod: paymentDetails.paymentMethod || "MVola",
       transactionReference: String(paymentDetails.transactionReference || "").trim(),
       items: cart.map((item) => ({
+        id: item.id,
         name: item.name,
         description: item.description || "",
         image: item.image || "",
@@ -353,12 +354,20 @@ function App() {
         ...purchase,
         id: savedOrder.id,
         reference: savedOrder.reference,
+        total: savedOrder.total,
         transactionReference: savedOrder.transactionReference,
         paymentStatus: savedOrder.paymentStatus,
+        orderStatus: savedOrder.orderStatus,
       };
 
       setSuccessMessage(
-        `Commande enregistrée, paiement en attente de vérification. Référence ${confirmedOrder.reference}.`
+        `${savedOrder.paymentReconciliationPending
+          ? "Commande enregistrée, mais la vérification automatique du paiement a échoué"
+          : savedOrder.paymentStatus === "verified"
+            ? "Commande enregistrée et paiement confirmé"
+            : savedOrder.paymentStatus === "review"
+              ? "Commande enregistrée ; le paiement reçu après l’expiration doit être vérifié manuellement"
+              : "Commande enregistrée ; paiement en attente de vérification"}. Référence ${confirmedOrder.reference}.`
       );
 
       // Vider le panier seulement si SQLite
