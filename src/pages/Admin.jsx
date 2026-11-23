@@ -98,6 +98,7 @@ const Admin = () => {
   const [purchases, setPurchases] = useState([]);
   const [paymentAlerts, setPaymentAlerts] = useState([]);
   const [inventory, setInventory] = useState([]);
+  const [inventoryLoaded, setInventoryLoaded] = useState(false);
   const [stockDrafts, setStockDrafts] = useState({});
   const [loadError, setLoadError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
@@ -155,6 +156,7 @@ const Admin = () => {
       setPurchases([]);
       setPaymentAlerts([]);
     } finally {
+      setInventoryLoaded(true);
       setIsRefreshing(false);
     }
   };
@@ -162,8 +164,23 @@ const Admin = () => {
   useEffect(() => {
     if (!adminToken) return undefined;
     syncAdminCatalog(catalogProducts, adminToken)
-      .then(() => loadData(adminToken))
-      .catch((error) => setLoadError(error.message || "Impossible de charger le catalogue."));
+      .then(async () => {
+        const initialized = window.sessionStorage.getItem("shopix-initial-stock-100");
+        if (!initialized) {
+          const inventoryBeforeInitialization = await fetchInventory(adminToken);
+          await Promise.all(
+            inventoryBeforeInitialization
+              .filter((product) =>
+                Number(product.stock_on_hand) === 0 &&
+                Number(product.reserved) === 0
+              )
+              .map((product) => updateProductStock(product.id, 100, adminToken))
+          );
+          window.sessionStorage.setItem("shopix-initial-stock-100", "true");
+        }
+      })
+      .catch((error) => setLoadError(error.message || "Impossible de charger le catalogue."))
+      .finally(() => loadData(adminToken));
     const refreshTimer = window.setInterval(() => loadData(adminToken), 15000);
     return () => window.clearInterval(refreshTimer);
   }, [adminToken]);
@@ -737,7 +754,10 @@ const Admin = () => {
                 </table>
               </div>
             ) : (
-              <div className="admin-empty-state"><FaBoxOpen /><p>Le catalogue est en cours de chargement.</p></div>
+              <div className="admin-empty-state">
+                <FaBoxOpen />
+                <p>{inventoryLoaded ? "Aucun produit n’est disponible dans le stock." : "Le catalogue est en cours de chargement."}</p>
+              </div>
             )}
           </section>
 
