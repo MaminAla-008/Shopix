@@ -1,5 +1,6 @@
 import Hero from "../components/Hero/Hero";
 import ProductCard from "../components/ProductCard/ProductCard";
+import { convertUsdToAriary } from "../utils/currency";
 import "../styles/pages.scss";
 import "../styles/new.scss";
 
@@ -14,7 +15,7 @@ const Home = ({
     {
       id: 1,
       name: "Samsung Galaxy S24",
-      price: "799$",
+      price: convertUsdToAriary(799),
       description:
         "Écran AMOLED, appareil photo premium et batterie longue durée.",
       image:
@@ -23,7 +24,7 @@ const Home = ({
     {
       id: 2,
       name: "Smartphone Pro",
-      price: "599$",
+      price: convertUsdToAriary(599),
       description:
         "Écran immersif, batterie longue durée et appareil photo premium.",
       image:
@@ -32,7 +33,7 @@ const Home = ({
     {
       id: 3,
       name: "Sony WH-1000XM5",
-      price: "349$",
+      price: convertUsdToAriary(349),
       description:
         "Casque Bluetooth avec réduction de bruit et son haute résolution.",
       image:

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaArrowRight,
@@ -107,6 +107,7 @@ const Admin = () => {
   const [activeSection, setActiveSection] = useState("dashboard");
   const [orderPage, setOrderPage] = useState(0);
   const [productPage, setProductPage] = useState(0);
+  const inventorySeedInProgress = useRef(false);
 
   const normalizeUsers = (list) =>
     Array.isArray(list)
@@ -125,7 +126,32 @@ const Admin = () => {
         fetchUsers(token),
         fetchOrders(token),
       ]);
-      const backendInventory = await fetchInventory(token);
+      let backendInventory = await fetchInventory(token);
+      const inventoryById = new Map(
+        backendInventory.map((product) => [Number(product.id), product])
+      );
+      const productsToSync = catalogProducts.filter((product) => {
+        const existing = inventoryById.get(Number(product.id));
+        return (
+          !existing ||
+          existing.name !== product.name ||
+          Number(existing.price) !== Number(product.price) ||
+          existing.category !== product.category ||
+          existing.image !== product.image
+        );
+      });
+      if (productsToSync.length > 0 && !inventorySeedInProgress.current) {
+        inventorySeedInProgress.current = true;
+        try {
+          const syncResult = await syncAdminCatalog(productsToSync, token);
+          if (syncResult.synchronized !== productsToSync.length) {
+            throw new Error("Le serveur n’a pas pu synchroniser tout le catalogue.");
+          }
+          backendInventory = await fetchInventory(token);
+        } finally {
+          inventorySeedInProgress.current = false;
+        }
+      }
       setUsers(normalizeUsers(backendUsers));
       setPurchases(backendOrders);
       setInventory(backendInventory);
@@ -163,27 +189,18 @@ const Admin = () => {
 
   useEffect(() => {
     if (!adminToken) return undefined;
-    syncAdminCatalog(catalogProducts, adminToken)
-      .then(async () => {
-        const initialized = window.sessionStorage.getItem("shopix-initial-stock-100");
-        if (!initialized) {
-          const inventoryBeforeInitialization = await fetchInventory(adminToken);
-          await Promise.all(
-            inventoryBeforeInitialization
-              .filter((product) =>
-                Number(product.stock_on_hand) === 0 &&
-                Number(product.reserved) === 0
-              )
-              .map((product) => updateProductStock(product.id, 100, adminToken))
-          );
-          window.sessionStorage.setItem("shopix-initial-stock-100", "true");
-        }
-      })
-      .catch((error) => setLoadError(error.message || "Impossible de charger le catalogue."))
-      .finally(() => loadData(adminToken));
+    loadData(adminToken);
     const refreshTimer = window.setInterval(() => loadData(adminToken), 15000);
     return () => window.clearInterval(refreshTimer);
   }, [adminToken]);
+
+  useEffect(() => {
+    if (activeSection !== "inventory") return;
+    document.getElementById("inventory")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [activeSection]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -276,11 +293,23 @@ const Admin = () => {
       return;
     }
 
-    if (
-      !window.confirm(
-        `Avez-vous vérifié sur le compte MVola ${"0388323059"} le transfert correspondant à la référence ${purchase.transaction_reference} et au montant ${formatMoney(purchase.total)} ?`
-      )
-    ) {
+    const receivedReference = window.prompt(
+      "Saisissez la référence MVola reçue.",
+      purchase.transaction_reference
+    );
+    if (receivedReference === null) {
+      return;
+    }
+    const receivedAmountValue = window.prompt(
+      "Saisissez le montant reçu en Ariary.",
+      String(purchase.total)
+    );
+    if (receivedAmountValue === null) {
+      return;
+    }
+    const receivedAmount = Number(receivedAmountValue.replace(",", "."));
+    if (!receivedReference.trim() || !Number.isFinite(receivedAmount)) {
+      setLoadError("La référence et le montant reçus doivent être renseignés.");
       return;
     }
 
@@ -288,7 +317,12 @@ const Admin = () => {
     setActionMessage("");
     setLoadError("");
     try {
-      const result = await verifyOrderPayment(purchase.id, adminToken);
+      const result = await verifyOrderPayment(
+        purchase.id,
+        adminToken,
+        receivedReference,
+        receivedAmount
+      );
       setPurchases((currentPurchases) =>
         currentPurchases.map((currentPurchase) =>
           currentPurchase.id === purchase.id
@@ -390,6 +424,10 @@ const Admin = () => {
       setInventory((current) =>
         current.map((item) => item.id === updated.id ? { ...item, ...updated } : item)
       );
+      setStockDrafts((current) => ({
+        ...current,
+        [updated.id]: String(updated.stock_on_hand),
+      }));
       setActionMessage(`Stock de « ${updated.name} » mis à jour.`);
     } catch (error) {
       setLoadError(error.message || "Impossible de mettre à jour le stock.");
@@ -693,7 +731,8 @@ const Admin = () => {
             </section>
           )}
 
-          <section className="admin-panel-card admin-inventory-panel" id="inventory">
+          {activeSection === "inventory" && (
+            <section className="admin-panel-card admin-inventory-panel" id="inventory">
             <div className="admin-panel-heading">
               <div><h2>Gestion du stock</h2><p>Le stock est décrémenté lorsque le paiement est vérifié.</p></div>
               <span className="admin-count-badge">{inventory.length} articles</span>
@@ -759,7 +798,8 @@ const Admin = () => {
                 <p>{inventoryLoaded ? "Aucun produit n’est disponible dans le stock." : "Le catalogue est en cours de chargement."}</p>
               </div>
             )}
-          </section>
+            </section>
+          )}
 
           <section className="admin-stats-grid" aria-label="Indicateurs clés">
             <article className="admin-stat-card stat-cyan">
